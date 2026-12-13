@@ -8,8 +8,7 @@ _Last updated: 2026-12-13_
 ADR-0010, Accepted). No build code yet. This repo is cycle-in's story W1 (cycle-in ADR-0035):
 the template every cycle-in public site is made from.
 
-**Next:** mark the repo as a template on GitHub
-(Settings → Template repository) and write the first build: posts in `posts/` → pages and
+**Next:** write the first build: posts in `posts/` → pages and
 feeds (cycle-in story W4), with its property tests.
 
 ## Architecture
@@ -33,10 +32,9 @@ unescaped reaches the HTML.
 
 ## Worklist
 
-1. Mark the repo as a template on GitHub.
-2. Blog formatting: how a site looks and how a forker changes it (Ryan, 2026-12-13).
-3. The build: site config, posts → site model → pages and feeds (cycle-in W4).
-4. Share links (W5) and the email sign-up form (W6).
+1. Themes: ADR-0011, Accepted (config-chosen themes, fixed slots for banners, ads and the credit).
+2. The build: site config, posts → site model → pages and feeds (cycle-in W4).
+3. Share links (W5), the email sign-up form (W6), banners and ads (W8), the credit (W9).
 
 ## Open questions
 
@@ -51,3 +49,5 @@ and [`reviews/`](reviews/README.md) for stance reviews._
 
 - 2026-12-13: created from the template; bootstrap ADRs 0001–0010 written
   ([journal](journal/2026-12-13-bootstrap.md)).
+- 2026-12-13: marked as a template on GitHub; ADR-0011 (themes) accepted
+  ([journal](journal/2026-12-13-1-themes-adr-proposed.md)).
