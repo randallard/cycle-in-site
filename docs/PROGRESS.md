@@ -1,41 +1,53 @@
 # Progress & Status
 
-_Last updated: <YYYY-MM-DD>_
-
-> Replace this file's contents when you scaffold a real project — keep the shape.
+_Last updated: 2026-12-13_
 
 ## Status / next
 
-**Status:** <where things actually stand — what works, what's a stub. Be concrete; "scaffolded"
-and "working, still evolving" mean different things to a reader six months out.>
+**Status:** scaffolded from the template on 2026-12-13, with its architecture decided (ADR-0001 to
+ADR-0010, Accepted). No build code yet. This repo is cycle-in's story W1 (cycle-in ADR-0035):
+the template every cycle-in public site is made from.
 
-**Next:** <the single most immediate action, specific enough to start on without re-deriving
-context.>
+**Next:** mark the repo as a template on GitHub
+(Settings → Template repository) and write the first build: posts in `posts/` → pages and
+feeds (cycle-in story W4), with its property tests.
 
 ## Architecture
 
-<One paragraph, plus links to the ADRs that decided it. Don't restate the ADRs — point at
-them.>
+A static site from Markdown posts, built by our own small TypeScript build and served by GitHub
+Pages.
 
-- Rigor tier: <provable-lite / provable / provable+>: [ADR-0001](adr/)
-- Storage: <browser + export/import / backend + DB> — [ADR-0002](adr/)
+- Rigor tier: provable-lite, TypeScript, no Rust core: [ADR-0001](adr/0001-typescript-at-provable-lite-with-no-rust-core.md), [ADR-0005](adr/0005-no-wasm-core.md)
+- Storage: none, posts are Markdown files in the repo: [ADR-0002](adr/0002-no-storage-posts-are-markdown-files-in-the-repo.md)
+- Supply chain: the template's, unchanged: [ADR-0003](adr/0003-supply-chain-posture-is-the-templates.md)
+- Hosting: GitHub Pages, with the base path from the repo's name: [ADR-0004](adr/0004-hosted-on-github-pages-with-the-base-path-from-the-repo-name.md)
+- Accessibility: axe on built pages: [ADR-0006](adr/0006-built-pages-are-checked-with-axe.md); no `any` registry: [ADR-0007](adr/0007-no-any-registry.md)
+- The build: our own, not a generator: [ADR-0008](adr/0008-the-site-is-built-by-its-own-small-typescript-build.md)
+- No HTTP API: [ADR-0009](adr/0009-no-http-api.md); licence MIT OR Apache-2.0: [ADR-0010](adr/0010-licensed-mit-or-apache-2.md)
 
 ## Provability
 
-<What's actually verified, and what isn't. Name the invariants the property tests assert —
-this is the section that tells a reader whether "provable" is real here or aspirational.>
+Nothing is verified yet; there's no code. The planned property tests (ADR-0008): every post
+appears in exactly its category's and tags' feeds; every page and feed parses; nothing
+unescaped reaches the HTML.
 
 ## Worklist
 
-<Ordered. Keep it honest about what's deferred and why — a deferral with a reason is
-information; a silently dropped item is a bug in the docs.>
+1. Mark the repo as a template on GitHub.
+2. Blog formatting: how a site looks and how a forker changes it (Ryan, 2026-12-13).
+3. The build: site config, posts → site model → pages and feeds (cycle-in W4).
+4. Share links (W5) and the email sign-up form (W6).
 
 ## Open questions
 
-<Deliberately unresolved things. This section earns its place: it stops the same question
-being re-litigated, and it's the first place the monthly stance review looks.>
+- Which Markdown parser and front-matter reader (ADR-0008 picks them when W4 is built).
+- The post file format, shared with cycle-in's publish step (W2): front-matter fields and
+  folder layout.
 
 ---
 
 _History accretes below, oldest first. See [`journal/`](journal/README.md) for the narrative
 and [`reviews/`](reviews/README.md) for stance reviews._
+
+- 2026-12-13: created from the template; bootstrap ADRs 0001–0010 written
+  ([journal](journal/2026-12-13-bootstrap.md)).

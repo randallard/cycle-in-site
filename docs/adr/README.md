@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-Significant decisions for **<PROJECT>**, one file per decision, with the context and
+Significant decisions for **cycle-in-site**, one file per decision, with the context and
 consequences — so the *why* survives, not just the *what*.
 
 The recognized practice is the **ADR** (Michael Nygard, 2011), commonly written with the
@@ -96,6 +96,17 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 
 | ADR | Title | Status |
 |-----|-------|--------|
+| [0000](0000-record-architecture-decisions.md) | Record architecture decisions (use ADRs) | Accepted |
+| [0001](0001-typescript-at-provable-lite-with-no-rust-core.md) | TypeScript at provable-lite, with no Rust core | Accepted |
+| [0002](0002-no-storage-posts-are-markdown-files-in-the-repo.md) | No storage: posts are Markdown files in the repo | Accepted |
+| [0003](0003-supply-chain-posture-is-the-templates.md) | The supply-chain posture is the template's, unchanged | Accepted |
+| [0004](0004-hosted-on-github-pages-with-the-base-path-from-the-repo-name.md) | Hosted on GitHub Pages, with the base path taken from the repo's name | Accepted |
+| [0005](0005-no-wasm-core.md) | No Rust core compiled to WASM | Accepted |
+| [0006](0006-built-pages-are-checked-with-axe.md) | Built pages are checked with axe | Accepted |
+| [0007](0007-no-any-registry.md) | No `any` registry | Accepted |
+| [0008](0008-the-site-is-built-by-its-own-small-typescript-build.md) | The site is built by its own small TypeScript build, not a site generator | Accepted |
+| [0009](0009-no-http-api.md) | No HTTP API | Accepted |
+| [0010](0010-licensed-mit-or-apache-2.md) | Licensed MIT OR Apache-2.0 | Accepted |
 | [1000](1000-template-standards-adrs-are-inherited.md) | Template standards ADRs are inherited, numbered 1000 and up | Accepted |
 | [1001](1001-project-conventions-is-the-canonical-standard.md) | project-conventions is the canonical provable-code standard | Accepted |
 | [1002](1002-provable-is-a-four-rung-ladder.md) | "Provable" means a four-rung ladder, and a project claims only the rungs CI enforces | Accepted |

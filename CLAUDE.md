@@ -1,6 +1,7 @@
 # Project instructions
 
-Scaffolded from `cr-ci-cd-rust-typescript-template`.
+Scaffolded from `cr-ci-cd-rust-typescript-template` on 2026-12-13. This is the template for a
+cycle-in public site (cycle-in story W1, ADR-0035); see `docs/PROGRESS.md`.
 
 **Read `.claude/skills/project-conventions/SKILL.md` before writing an ADR, a journal entry, or
 any code in the core.** It carries the house rules: functional core / imperative shell, the
