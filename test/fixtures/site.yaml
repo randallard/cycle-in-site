@@ -1,0 +1,5 @@
+title: Fixture site
+author: Test Author
+description: A site the tests build.
+base: /site/
+url: http://127.0.0.1:4319/site/

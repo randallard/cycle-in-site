@@ -4,12 +4,14 @@ _Last updated: 2026-12-13_
 
 ## Status / next
 
-**Status:** scaffolded from the template on 2026-12-13, with its architecture decided (ADR-0001 to
-ADR-0010, Accepted). No build code yet. This repo is cycle-in's story W1 (cycle-in ADR-0035):
-the template every cycle-in public site is made from.
+**Status:** the first build works (story W4, on branch `w4-build`, in a PR to main, not merged yet). `pnpm build` turns
+`site.yaml` and `posts/` into `dist/`: post, item, category and tag pages, a home page, a 404 page,
+and Atom feeds for the site, each category and each tag, in the `plain` theme. Checked by 34 unit
+and property tests and 12 browser tests (axe, light and dark), and by eye in Chrome. Nothing is
+deployed yet: GitHub Pages and the `DEPLOY_PAGES` variable aren't turned on.
 
-**Next:** write the first build: posts in `posts/` → pages and
-feeds (cycle-in story W4), with its property tests.
+**Next:** merge the W4 PR once CI is green (Ryan checked it on 2026-12-13). Then turn on Pages for this repo (Settings → Pages → Source:
+GitHub Actions, and the `DEPLOY_PAGES=true` variable), and add a first real post.
 
 ## Architecture
 
@@ -26,21 +28,24 @@ Pages.
 
 ## Provability
 
-Nothing is verified yet; there's no code. The planned property tests (ADR-0008): every post
-appears in exactly its category's and tags' feeds; every page and feed parses; nothing
-unescaped reaches the HTML.
+Property tests over random posts (`src/core/render.test.ts`): every post is in exactly the feeds of
+its category, its tags and the site; an item's page lists exactly its posts, newest first; nothing
+unescaped from a post or the config reaches any page or feed (checked to fail when escaping is
+removed); the footer and credit are on every page, and the credit goes when `credit: false`; every
+theme places every slot in order. `esc` and `slugify` have their own properties. The browser tests
+parse every feed as XML and run axe on every kind of page.
 
 ## Worklist
 
-1. Themes: ADR-0011, Accepted (config-chosen themes, fixed slots for banners, ads and the credit).
-2. The build: site config, posts → site model → pages and feeds (cycle-in W4).
-3. Share links (W5), the email sign-up form (W6), banners and ads (W8), the credit (W9).
+1. Merge W4, turn on Pages, first real post.
+2. Share links (W5), the email sign-up form (W6), banners and ads (W8), the credit (W9).
 
 ## Open questions
 
-- Which Markdown parser and front-matter reader (ADR-0008 picks them when W4 is built).
-- The post file format, shared with cycle-in's publish step (W2): front-matter fields and
-  folder layout.
+- Bridgy Fed hasn't been tried against a live copy yet: the post markup is microformats2
+  (`h-entry`), and the footer tells readers to search for the site's address.
+- Images inside a post's Markdown (`![alt](file)`) aren't checked for alt text; images in the header
+  are.
 
 ---
 
@@ -51,3 +56,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
   ([journal](journal/2026-12-13-bootstrap.md)).
 - 2026-12-13: marked as a template on GitHub; ADR-0011 (themes) accepted
   ([journal](journal/2026-12-13-1-themes-adr-proposed.md)).
+- 2026-12-13: ADR-0012 (post format) and the W4 build ([journal](journal/2026-12-13-3-w4-the-first-build.md)).
