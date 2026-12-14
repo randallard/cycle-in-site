@@ -11,6 +11,17 @@ const PAGES = [
   "not-a-page/",
 ];
 
+// The tests never reach the network: a YouTube embed gets a stand-in page, so axe checks our
+// markup (the iframe's title) and not the player YouTube serves, which we can't change.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><html lang="en"><title>Video</title><p>Video stand-in</p></html>',
+    }),
+  );
+});
+
 async function axe(page: Page): Promise<void> {
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
