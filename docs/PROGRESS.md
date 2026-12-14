@@ -4,13 +4,15 @@ _Last updated: 2026-12-13_
 
 ## Status / next
 
-**Status:** the first build works (story W4, on branch `w4-build`, in a PR to main, not merged yet). `pnpm build` turns
+**Status:** the first build works (story W4, merged in PR #1). `pnpm build` turns
 `site.yaml` and `posts/` into `dist/`: post, item, category and tag pages, a home page, a 404 page,
 and Atom feeds for the site, each category and each tag, in the `plain` theme. Checked by 34 unit
-and property tests and 12 browser tests (axe, light and dark), and by eye in Chrome. Nothing is
-deployed yet: GitHub Pages and the `DEPLOY_PAGES` variable aren't turned on.
+and property tests and 12 browser tests (axe, light and dark), and by eye in Chrome. main's e2e job is red until
+branch `e2e-offline` merges: CI's axe run flagged YouTube's own player inside the video iframe,
+so the tests now stub YouTube (journal 2026-12-13-4). Nothing is deployed yet: GitHub Pages and the `DEPLOY_PAGES` variable aren't turned on.
 
-**Next:** merge the W4 PR once CI is green (Ryan checked it on 2026-12-13). Then turn on Pages for this repo (Settings → Pages → Source:
+**Next:** `e2e-offline` merges itself once its CI is green (main is now protected like
+cycle-in's: eight required checks, so auto-merge waits). Then turn on Pages for this repo (Settings → Pages → Source:
 GitHub Actions, and the `DEPLOY_PAGES=true` variable), and add a first real post.
 
 ## Architecture
@@ -37,7 +39,7 @@ parse every feed as XML and run axe on every kind of page.
 
 ## Worklist
 
-1. Merge W4, turn on Pages, first real post.
+1. `e2e-offline` merges; turn on Pages; first real post.
 2. Share links (W5), the email sign-up form (W6), banners and ads (W8), the credit (W9).
 
 ## Open questions
@@ -57,3 +59,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
 - 2026-12-13: marked as a template on GitHub; ADR-0011 (themes) accepted
   ([journal](journal/2026-12-13-1-themes-adr-proposed.md)).
 - 2026-12-13: ADR-0012 (post format) and the W4 build ([journal](journal/2026-12-13-3-w4-the-first-build.md)).
+- 2026-12-13: W4 merged (#1); e2e stubs YouTube after CI's axe run flagged its player ([journal](journal/2026-12-13-4-w4-merged-ci-caught-youtube.md)).
