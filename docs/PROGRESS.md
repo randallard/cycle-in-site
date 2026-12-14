@@ -4,16 +4,18 @@ _Last updated: 2026-12-13_
 
 ## Status / next
 
-**Status:** the first build works (story W4, merged in PR #1). `pnpm build` turns
-`site.yaml` and `posts/` into `dist/`: post, item, category and tag pages, a home page, a 404 page,
-and Atom feeds for the site, each category and each tag, in the `plain` theme. Checked by 34 unit
-and property tests and 12 browser tests (axe, light and dark), and by eye in Chrome. main's e2e job is red until
-branch `e2e-offline` merges: CI's axe run flagged YouTube's own player inside the video iframe,
-so the tests now stub YouTube (journal 2026-12-13-4). Nothing is deployed yet: GitHub Pages and the `DEPLOY_PAGES` variable aren't turned on.
+**Status:** the first build works and is live at https://randallard.github.io/cycle-in-site/
+(story W4, PRs #1 and #2). `pnpm build` turns `site.yaml` and `posts/` into `dist/`: post, item,
+category and tag pages, a home page, a 404 page, and Atom feeds for the site, each category and
+each tag, in the `plain` theme. Checked by 34 unit and property tests and 12 browser tests (axe,
+light and dark; YouTube is answered by a stand-in page, so the tests never touch the network), and
+by eye in Chrome. main is protected like cycle-in's: eight required checks, so auto-merge waits for
+CI. Pages is on (source: GitHub Actions; `DEPLOY_PAGES=true`), and every push to main deploys. The
+live site shows the template's defaults and no posts yet.
 
-**Next:** `e2e-offline` merges itself once its CI is green (main is now protected like
-cycle-in's: eight required checks, so auto-merge waits). Then turn on Pages for this repo (Settings → Pages → Source:
-GitHub Actions, and the `DEPLOY_PAGES=true` variable), and add a first real post.
+**Next:** a first real post, and a check that Mastodon and Bluesky can follow the site through
+Bridgy Fed. First decide whether Ryan's own site is this repo or a copy made from it (this repo
+is the template, so its `site.yaml` holds defaults).
 
 ## Architecture
 
@@ -39,7 +41,7 @@ parse every feed as XML and run axe on every kind of page.
 
 ## Worklist
 
-1. `e2e-offline` merges; turn on Pages; first real post.
+1. Decide where Ryan's own site lives (this repo or a copy); first real post; Bridgy Fed check.
 2. Share links (W5), the email sign-up form (W6), banners and ads (W8), the credit (W9).
 
 ## Open questions
@@ -60,3 +62,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
   ([journal](journal/2026-12-13-1-themes-adr-proposed.md)).
 - 2026-12-13: ADR-0012 (post format) and the W4 build ([journal](journal/2026-12-13-3-w4-the-first-build.md)).
 - 2026-12-13: W4 merged (#1); e2e stubs YouTube after CI's axe run flagged its player ([journal](journal/2026-12-13-4-w4-merged-ci-caught-youtube.md)).
+- 2026-12-13: Pages on; the site is live ([journal](journal/2026-12-13-5-pages-on.md)).
