@@ -33,3 +33,10 @@ coverage/
 # Python bytecode (docs-hygiene.py run locally)
 __pycache__/
 *.pyc
+
+# Node / the site build
+node_modules/
+dist/
+test-results/
+playwright-report/
+dist-fixture/

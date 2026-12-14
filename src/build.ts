@@ -1,0 +1,81 @@
+// The shell (ADR-0008): read `site.yaml` and `posts/`, hand them to the pure core, write `dist/`.
+// Run as `node src/build.ts`. SITE_CONFIG, POSTS_DIR and OUT_DIR change where it reads and writes
+// (the tests build a fixture site this way).
+import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { parseConfig } from "./core/config.ts";
+import { sitePaths } from "./core/paths.ts";
+import { type Post, parsePost } from "./core/post.ts";
+import { renderSite } from "./core/render.ts";
+import { buildModel } from "./core/site.ts";
+import { THEMES } from "./themes.ts";
+
+const configPath = process.env["SITE_CONFIG"] ?? "site.yaml";
+const postsDir = process.env["POSTS_DIR"] ?? "posts";
+const outDir = process.env["OUT_DIR"] ?? "dist";
+
+const exists = async (p: string): Promise<boolean> =>
+  access(p).then(
+    () => true,
+    () => false,
+  );
+
+async function main(): Promise<number> {
+  const errors: string[] = [];
+  const configText = (await exists(configPath)) ? await readFile(configPath, "utf8") : "";
+  const config = parseConfig(configText, [...THEMES.keys()]);
+  if (!config.ok) errors.push(...config.errors);
+
+  const posts: Post[] = [];
+  const entries = (await exists(postsDir)) ? await readdir(postsDir, { withFileTypes: true }) : [];
+  for (const e of entries) {
+    if (e.name.startsWith(".")) continue;
+    if (!e.isDirectory()) {
+      errors.push(`${e.name}: posts are folders, each with an index.md (ADR-0012)`);
+      continue;
+    }
+    const index = join(postsDir, e.name, "index.md");
+    if (!(await exists(index))) {
+      errors.push(`${e.name}: no index.md in this folder`);
+      continue;
+    }
+    const parsed = parsePost(e.name, await readFile(index, "utf8"));
+    if (!parsed.ok) {
+      errors.push(...parsed.errors);
+      continue;
+    }
+    for (const img of parsed.value.images) {
+      if (!(await exists(join(postsDir, e.name, img.file)))) errors.push(`${e.name}/index.md: image \`${img.file}\` isn't in the post's folder`);
+    }
+    posts.push(parsed.value);
+  }
+
+  if (!config.ok || errors.length > 0) {
+    console.error(`The site wasn't built. Fix ${errors.length === 1 ? "this" : "these"} first:`);
+    for (const m of errors) console.error(`  - ${m}`);
+    return 1;
+  }
+
+  const theme = THEMES.get(config.value.theme);
+  if (theme === undefined) return 1; // parseConfig already checked the name
+  const model = buildModel(config.value, sitePaths(config.value, process.env["GITHUB_REPOSITORY"]), posts);
+  const customCss = await exists("custom.css");
+  const files = renderSite(model, theme, customCss);
+
+  await rm(outDir, { recursive: true, force: true });
+  for (const [path, text] of files) {
+    const target = join(outDir, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, text);
+  }
+  for (const p of posts)
+    for (const img of p.images) await copyFile(join(postsDir, p.dir, img.file), join(outDir, "posts", p.dir, img.file));
+  await mkdir(join(outDir, "theme"), { recursive: true });
+  for (const s of theme.stylesheets) await copyFile(s.from, join(outDir, "theme", s.as));
+  if (customCss) await copyFile("custom.css", join(outDir, "theme", "custom.css"));
+
+  console.log(`Built ${String(posts.length)} posts into ${outDir}/ (base ${model.paths.base}).`);
+  return 0;
+}
+
+process.exitCode = await main();

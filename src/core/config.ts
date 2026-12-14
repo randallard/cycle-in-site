@@ -1,0 +1,89 @@
+// The site's own settings, from `site.yaml`. Missing optional fields take the defaults below, so
+// a fresh copy of the template builds with nothing filled in.
+import { parse as parseYaml } from "yaml";
+import type { Parsed } from "./post.ts";
+
+export interface SiteConfig {
+  readonly title: string;
+  readonly author: string;
+  readonly description: string;
+  readonly lang: string;
+  /** The site's full address, for a custom domain. Otherwise derived (ADR-0004). */
+  readonly url: string | null;
+  /** The path the site is served under. Otherwise derived (ADR-0004). */
+  readonly base: string | null;
+  readonly theme: string;
+  /** The "Made with cycle-in" footer line (story W9). On unless `credit: false`. */
+  readonly credit: boolean;
+  readonly creditUrl: string;
+}
+
+// Until story W9's splash page exists, the credit points at cycle-in's repo.
+export const DEFAULT_CREDIT_URL = "https://github.com/randallard/cycle-in";
+
+const KNOWN = new Set(["title", "author", "description", "lang", "url", "base", "theme", "credit", "credit_url"]);
+
+export function parseConfig(source: string, themes: readonly string[]): Parsed<SiteConfig> {
+  const errors: string[] = [];
+  const fail = (m: string): void => {
+    errors.push(`site.yaml: ${m}`);
+  };
+  let data: unknown;
+  try {
+    data = source.trim() === "" ? {} : parseYaml(source);
+  } catch (e) {
+    fail(`isn't readable: ${e instanceof Error ? e.message.split("\n")[0] ?? "" : "unknown error"}`);
+    return { ok: false, errors };
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    fail("must be a list of `field: value` lines");
+    return { ok: false, errors };
+  }
+  const d = data as Record<string, unknown>;
+  for (const k of Object.keys(d)) if (!KNOWN.has(k)) fail(`unknown field \`${k}\``);
+
+  const str = (k: string, fallback: string): string => {
+    const v = d[k];
+    if (v === undefined || v === null) return fallback;
+    if (typeof v !== "string" || v.trim() === "") {
+      fail(`\`${k}\` must be text`);
+      return fallback;
+    }
+    return v.trim();
+  };
+  const optional = (k: string): string | null => {
+    const v = d[k];
+    return v === undefined || v === null ? null : str(k, "");
+  };
+
+  const url = optional("url");
+  if (url !== null) {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:" && u.protocol !== "http:") fail("`url` must start with https://");
+    } catch {
+      fail("`url` must be a full web address, like https://example.com/");
+    }
+  }
+  const base = optional("base");
+  if (base !== null && !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(base)) fail("`base` must start and end with /, like /my-site/");
+
+  const theme = str("theme", "plain");
+  if (!themes.includes(theme)) fail(`\`theme: ${theme}\` isn't one of this build's themes (${themes.join(", ")})`);
+
+  const creditRaw = d["credit"];
+  if (creditRaw !== undefined && typeof creditRaw !== "boolean") fail("`credit` must be true or false");
+
+  const config: SiteConfig = {
+    title: str("title", "My cycle-in site"),
+    author: str("author", "Anonymous"),
+    description: str("description", "Posts published from cycle-in."),
+    lang: str("lang", "en"),
+    url,
+    base,
+    theme,
+    credit: creditRaw !== false,
+    creditUrl: str("credit_url", DEFAULT_CREDIT_URL),
+  };
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, value: config };
+}

@@ -3,8 +3,8 @@
 A template for a **cycle-in public site**: the posts you publish from
 [cycle-in](https://github.com/randallard/cycle-in), as pages and feeds on GitHub Pages.
 
-> **Status: scaffolding.** The architecture is decided ([docs/adr/](docs/adr/README.md)); the
-> build isn't written yet. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> **Status: the first build works** (pages and feeds from posts, the `plain` theme). Email, share
+> links and banners come next. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -16,12 +16,55 @@ A template for a **cycle-in public site**: the posts you publish from
   links on every post.
 - Email sign-up by category, through Buttondown or your own service, set in the site's config.
 
-## Starting your own site (once the build exists)
+## Starting your own site
 
 1. On GitHub, press **Use this template**, and name your repo.
 2. In your new repo: **Settings → Pages → Source: GitHub Actions**.
-3. In cycle-in, choose **Start your public site** and paste your repo's address. cycle-in then
-   publishes posts into it through GitHub's editor; it never holds a token.
+3. Also under **Settings → Secrets and variables → Actions → Variables**, add `DEPLOY_PAGES` with
+   the value `true`.
+4. Edit `site.yaml`: your site's title, your name, and a line about it.
+5. Add posts to `posts/` (see below). In cycle-in, **Start your public site** (coming in story W1)
+   will do this for you through GitHub's editor, without holding a token.
+
+## A post
+
+Each post is a folder in `posts/`, named `YYYY-MM-DD-short-name`, holding `index.md` and any
+pictures:
+
+```markdown
+---
+title: "Cello scales: two octaves"
+date: 2026-12-13T14:20:00-08:00
+item: cello-scales
+item_name: Cello scales
+category: music
+tags: [cello, technique]
+video: https://youtu.be/...
+images:
+  - file: shift.jpg
+    alt: Left hand at the fourth-position shift
+format: 1
+---
+Your notes, in Markdown.
+```
+
+`title`, `date` (with its offset), `item`, `category` and `format` are required. Every picture needs
+`alt` text. If a post has a mistake, the build stops and says which file and field. The full rules
+are in [ADR-0012](docs/adr/0012-a-post-is-a-folder-with-an-index-md-and-a-versioned-header.md).
+
+## The look
+
+`theme: plain` in `site.yaml` picks the theme. For colours and fonts, add a `custom.css` at the top
+of the repo; it loads after the theme. `credit: false` removes the "Made with cycle-in" line.
+
+## Building it yourself
+
+```bash
+pnpm install
+pnpm build        # site.yaml + posts/ → dist/
+pnpm serve        # look at dist/ on http://127.0.0.1:4319/
+pnpm test && pnpm e2e
+```
 
 ## Your posts and this repo's licence
 
