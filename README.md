@@ -24,8 +24,13 @@ A template for a **cycle-in public site**: the posts you publish from
 3. Also under **Settings → Secrets and variables → Actions → Variables**, add `DEPLOY_PAGES` with
    the value `true`.
 4. Edit `site.yaml`: your site's title, your name, and a line about it.
-5. Add posts to `posts/` (see below). In cycle-in, **Start your public site** (coming in story W1)
-   will do this for you through GitHub's editor, without holding a token.
+5. Add posts to `posts/` (see below).
+
+Or let cycle-in walk you through it: on its **What next?** card, **Start your public site** opens
+"Use this template" for this repo and goes through steps 2 to 4 with you. Then it keeps your
+site's address in your own cycle-in, never in its code, so a fork of cycle-in never points at
+someone else's site. Publishing a post from cycle-in, through GitHub's editor and without a token,
+is coming in story W2.
 
 ## A post
 
