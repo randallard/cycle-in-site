@@ -1,7 +1,7 @@
 # ADR-0013: Share links are plain links, and the site's one script only adds to them
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
-- Deciders: Ryan (story W5, "go ahead with the pr and w5"); drafted by Claude
+- Deciders: Ryan (story W5, "go ahead with the pr and w5"); drafted by Claude; accepted by Ryan 2026-12-14
 
 ## Context
 Story W5 (cycle-in's `docs/stories.md`) puts share links on every post: Facebook, X, Bluesky,
