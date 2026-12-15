@@ -1,6 +1,7 @@
 // The shell (ADR-0008): read `site.yaml` and `posts/`, hand them to the pure core, write `dist/`.
 // Run as `node src/build.ts`. SITE_CONFIG, POSTS_DIR and OUT_DIR change where it reads and writes
 // (the tests build a fixture site this way).
+import { stripTypeScriptTypes } from "node:module";
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parseConfig } from "./core/config.ts";
@@ -73,9 +74,21 @@ async function main(): Promise<number> {
   await mkdir(join(outDir, "theme"), { recursive: true });
   for (const s of theme.stylesheets) await copyFile(s.from, join(outDir, "theme", s.as));
   if (customCss) await copyFile("custom.css", join(outDir, "theme", "custom.css"));
+  // ADR-0013: the share script and the core it imports, as plain modules.
+  for (const [from, as] of [["src/browser/share.ts", "share.js"], ["src/core/share.ts", "share-core.js"]] as const)
+    await writeFile(join(outDir, "theme", as), browserModule(await readFile(from, "utf8")));
 
   console.log(`Built ${String(posts.length)} posts into ${outDir}/ (base ${model.paths.base}).`);
   return 0;
 }
 
 process.exitCode = await main();
+
+/** A TypeScript file as a browser module: types stripped, and the core's import pointed at the
+ * copy served beside it. Fails the build if the import isn't where it's expected. */
+function browserModule(source: string): string {
+  const js = stripTypeScriptTypes(source);
+  const fixed = js.replace(/from "\.\.\/core\/share\.ts"/g, 'from "./share-core.js"');
+  if (/\.ts"/.test(fixed)) throw new Error("A browser module imports a .ts file the build doesn't serve.");
+  return fixed;
+}

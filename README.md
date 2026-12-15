@@ -4,8 +4,9 @@ A template for a **cycle-in public site**: the posts you publish from
 [cycle-in](https://github.com/randallard/cycle-in), as pages and feeds on GitHub Pages.
 
 > **Status: the first build works** (pages and feeds from posts, the `plain` theme), and this repo's
-> own copy is live at https://randallard.github.io/cycle-in-site/. Email, share
-> links and banners come next. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> own copy is live at https://randallard.github.io/cycle-in-site/. Every post has share links
+> (Facebook, X, Bluesky, Threads, Pinterest, Mastodon, and a caption for Instagram). Email and
+> banners come next. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it will do
 

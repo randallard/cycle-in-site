@@ -7,6 +7,7 @@ import type { Group, SiteModel } from "./site.ts";
 import { displayDate, esc } from "./text.ts";
 import type { Frame, Slots, Theme } from "./theme.ts";
 import { videoHtml } from "./video.ts";
+import { instagramCaption, mastodonText, shareLinks } from "./share.ts";
 
 export const postPath = (p: Post): string => `posts/${p.dir}/`;
 export const itemPath = (slug: string): string => `items/${slug}/`;
@@ -42,7 +43,7 @@ export function renderSite(model: SiteModel, theme: Theme, customCss = false): M
   const siteFeed = { title: esc(config.title), href: esc(abs("feed.xml")) };
   const stylesheets = [...theme.stylesheets.map((s) => `theme/${s.as}`), ...(customCss ? ["theme/custom.css"] : [])].map((s) => esc(href(s)));
 
-  const frame = (title: string, path: string, feeds: Frame["feeds"]): Frame => ({
+  const frame = (title: string, path: string, feeds: Frame["feeds"], scripts: readonly string[] = []): Frame => ({
     lang: esc(config.lang),
     title: title === "" ? esc(config.title) : `${esc(title)} · ${esc(config.title)}`,
     siteTitle: esc(config.title),
@@ -52,7 +53,34 @@ export function renderSite(model: SiteModel, theme: Theme, customCss = false): M
     stylesheets,
     feeds: [siteFeed, ...feeds],
     nav: [`<a href="${esc(href(""))}">Home</a>`, `<a href="${esc(href("feed.xml"))}">Feed</a>`],
+    scripts: scripts.map((s) => esc(href(s))),
   });
+
+  // Story W5 (ADR-0013): share links, a Mastodon box the script shows, and Instagram's caption.
+  const share = (p: Post): string => {
+    const url = abs(postPath(p));
+    const first = p.images[0];
+    const image = first !== undefined ? url + first.file : undefined;
+    const input = { title: p.title, url, image, tags: p.tags };
+    const links = shareLinks(input)
+      .map((l) => `<li><a class="share-${l.id}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></li>`)
+      .join("");
+    return `<section class="share" aria-labelledby="share-heading">
+<h2 id="share-heading">Share this post</h2>
+<ul class="share-links">${links}</ul>
+<form class="share-mastodon" data-text="${esc(mastodonText(input))}" hidden>
+<label>Mastodon server <input name="server" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mastodon.social"></label>
+<button type="submit">Share on Mastodon</button>
+<span class="share-error" role="alert"></span>
+</form>
+<details class="share-instagram">
+<summary>Instagram</summary>
+<p>Instagram has no share link: post from the app with ${image !== undefined ? "this image and " : ""}this caption.</p>
+${first !== undefined && image !== undefined ? `<p><a href="${esc(href(postPath(p)) + first.file)}" download>Save the image</a></p>\n` : ""}<label>Caption <textarea readonly rows="5">${esc(instagramCaption(input))}</textarea></label>
+<button type="button" class="share-copy" hidden>Copy caption</button>
+</details>
+</section>`;
+  };
 
   const meta = (p: Post): string => {
     const tags = p.tags.map((t) => `<a class="p-category" href="${esc(href(tagPath(t.slug)))}">${esc(t.name)}</a>`);
@@ -112,8 +140,8 @@ export function renderSite(model: SiteModel, theme: Theme, customCss = false): M
       `<article class="h-entry">\n<h1 class="p-name">${esc(p.title)}</h1>\n` +
       `<p class="meta">${meta(p)} · by ${author} <a class="u-url" href="${esc(abs(path))}" hidden>link</a></p>\n` +
       `<div class="e-content">\n${postContent(p, href(path))}\n</div>\n</article>`;
-    const more = `<p class="more">More from <a href="${esc(href(itemPath(p.item)))}">${esc(p.itemName)}</a></p>`;
-    files.set(`${path}index.html`, theme.page(frame(p.title, path, []), theme.post(article, more, slots), slots));
+    const more = `${share(p)}\n<p class="more">More from <a href="${esc(href(itemPath(p.item)))}">${esc(p.itemName)}</a></p>`;
+    files.set(`${path}index.html`, theme.page(frame(p.title, path, [], ["theme/share.js"]), theme.post(article, more, slots), slots));
   }
 
   // Items, categories, tags.

@@ -28,6 +28,8 @@ export interface Frame {
   readonly feeds: readonly { readonly title: string; readonly href: string }[];
   /** HTML links for the site's navigation. */
   readonly nav: readonly string[];
+  /** Module scripts to load (ADR-0013: post pages only, for sharing). A theme must place them. */
+  readonly scripts: readonly string[];
 }
 
 export interface Theme {
