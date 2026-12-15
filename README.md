@@ -5,8 +5,8 @@ A template for a **cycle-in public site**: the posts you publish from
 
 > **Status: the first build works** (pages and feeds from posts, the `plain` theme), and this repo's
 > own copy is live at https://randallard.github.io/cycle-in-site/. Every post has share links
-> (Facebook, X, Bluesky, Threads, Pinterest, Mastodon, and a caption for Instagram). Email and
-> banners come next. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> (Facebook, X, Bluesky, Threads, Pinterest, Mastodon, and a caption for Instagram), and each
+> category can be followed by email. Banners come next. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -16,7 +16,9 @@ A template for a **cycle-in public site**: the posts you publish from
   care about.
 - Followable from Mastodon and Bluesky through [Bridgy Fed](https://fed.brid.gy/docs), and share
   links on every post.
-- Email sign-up by category, through Buttondown or your own service, set in the site's config.
+- Email by category: each category page links to a feed-to-email service (Feedrabbit by default,
+  set by `email_link` in `site.yaml`). A sign-up form through Buttondown or your own service may
+  come later.
 
 ## Starting your own site
 

@@ -8,3 +8,6 @@ theme: plain
 credit: true
 # For a custom domain, give its full address; otherwise the address comes from the repo's name.
 # url: https://example.com/
+# "Get it by email" on each category page and in the footer: a link to a reader-side
+# feed-to-email service, with {feed} where the feed's address goes. Set to false to remove it.
+# email_link: https://feedrabbit.com/subscriptions/new?url={feed}

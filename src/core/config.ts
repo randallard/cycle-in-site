@@ -1,6 +1,7 @@
 // The site's own settings, from `site.yaml`. Missing optional fields take the defaults below, so
 // a fresh copy of the template builds with nothing filled in.
 import { parse as parseYaml } from "yaml";
+import { DEFAULT_EMAIL_LINK, emailLinkProblem } from "./email.ts";
 import type { Parsed } from "./post.ts";
 
 export interface SiteConfig {
@@ -16,12 +17,14 @@ export interface SiteConfig {
   /** The "Made with cycle-in" footer line (story W9). On unless `credit: false`. */
   readonly credit: boolean;
   readonly creditUrl: string;
+  /** Story W6: a feed-to-email link with `{feed}` in it, or null when `email_link: false`. */
+  readonly emailLink: string | null;
 }
 
 // Until story W9's splash page exists, the credit points at cycle-in's repo.
 export const DEFAULT_CREDIT_URL = "https://github.com/randallard/cycle-in";
 
-const KNOWN = new Set(["title", "author", "description", "lang", "url", "base", "theme", "credit", "credit_url"]);
+const KNOWN = new Set(["title", "author", "description", "lang", "url", "base", "theme", "credit", "credit_url", "email_link"]);
 
 export function parseConfig(source: string, themes: readonly string[]): Parsed<SiteConfig> {
   const errors: string[] = [];
@@ -74,6 +77,18 @@ export function parseConfig(source: string, themes: readonly string[]): Parsed<S
   const creditRaw = d["credit"];
   if (creditRaw !== undefined && typeof creditRaw !== "boolean") fail("`credit` must be true or false");
 
+  const emailRaw = d["email_link"];
+  let emailLink: string | null = DEFAULT_EMAIL_LINK;
+  if (emailRaw === false) emailLink = null;
+  else if (emailRaw !== undefined && emailRaw !== null) {
+    if (typeof emailRaw !== "string") fail("`email_link` must be false or a web address with {feed} in it");
+    else {
+      const problem = emailLinkProblem(emailRaw.trim());
+      if (problem === null) emailLink = emailRaw.trim();
+      else fail(`\`email_link\` ${problem}`);
+    }
+  }
+
   const config: SiteConfig = {
     title: str("title", "My cycle-in site"),
     author: str("author", "Anonymous"),
@@ -84,6 +99,7 @@ export function parseConfig(source: string, themes: readonly string[]): Parsed<S
     theme,
     credit: creditRaw !== false,
     creditUrl: str("credit_url", DEFAULT_CREDIT_URL),
+    emailLink,
   };
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: config };
 }
