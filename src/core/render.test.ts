@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { THEMES } from "../themes.ts";
 import type { SiteConfig } from "./config.ts";
 import { DEFAULT_CREDIT_URL } from "./config.ts";
+import { DEFAULT_EMAIL_LINK } from "./email.ts";
 import type { Post } from "./post.ts";
 import { categoryPath, itemPath, postPath, renderSite, tagPath } from "./render.ts";
 import { buildModel } from "./site.ts";
@@ -20,6 +21,7 @@ const config: SiteConfig = {
   theme: "plain",
   credit: true,
   creditUrl: DEFAULT_CREDIT_URL,
+  emailLink: DEFAULT_EMAIL_LINK,
 };
 const paths = { base: "/blog/", origin: "https://example.com/blog/" };
 
@@ -123,6 +125,41 @@ describe("renderSite (ADR-0008's properties)", () => {
           if (!path.endsWith(".html")) continue;
           expect(text, path).toContain('class="follow"');
           expect(text.includes(`href="${DEFAULT_CREDIT_URL}"`), path).toBe(credit);
+        }
+      }),
+    );
+  });
+});
+
+describe("email by category (story W6, ADR-0014)", () => {
+  const unescape = (s: string): string => s.replaceAll("&amp;", "&");
+  const emailHrefs = (html: string): string[] => [...html.matchAll(/<a class="email-link" href="([^"]*)"/g)].map((m) => unescape(m[1] ?? ""));
+
+  it("gives each category page one link that emails exactly that category's feed, and tag pages none", () => {
+    fc.assert(
+      fc.property(arbPosts, (posts) => {
+        const model = buildModel(config, paths, posts);
+        const files = renderSite(model, THEMES.get("plain")!);
+        for (const g of model.categories) {
+          const links = emailHrefs(files.get(`${categoryPath(g.slug)}index.html`) ?? "");
+          expect(links).toHaveLength(1);
+          const u = new URL(links[0] ?? "");
+          expect(u.searchParams.get("url")).toBe(`${paths.origin}${categoryPath(g.slug)}feed.xml`);
+        }
+        for (const g of model.tags) expect(emailHrefs(files.get(`${tagPath(g.slug)}index.html`) ?? "")).toEqual([]);
+      }),
+    );
+  });
+
+  it("offers the whole site by email in the footer, and no email link anywhere when it's off", () => {
+    fc.assert(
+      fc.property(arbPosts, fc.boolean(), (posts, on) => {
+        const files = renderSite(buildModel({ ...config, emailLink: on ? DEFAULT_EMAIL_LINK : null }, paths, posts), THEMES.get("plain")!);
+        const whole = `https://feedrabbit.com/subscriptions/new?url=${encodeURIComponent(`${paths.origin}feed.xml`)}`;
+        for (const [path, text] of files) {
+          if (!path.endsWith(".html")) continue;
+          expect(unescape(text).includes(`href="${whole}">by email</a>`), path).toBe(on);
+          if (!on) expect(text, path).not.toContain("feedrabbit");
         }
       }),
     );

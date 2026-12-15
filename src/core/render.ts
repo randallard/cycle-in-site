@@ -1,5 +1,6 @@
 // The site model and a theme in, every page and feed out, as `path → text` (paths relative to the
 // output folder). The build owns the post markup and the slots (ADR-0011); the theme places them.
+import { emailLink } from "./email.ts";
 import { atomFeed } from "./feed.ts";
 import { renderMarkdown } from "./markdown.ts";
 import type { Post } from "./post.ts";
@@ -33,6 +34,7 @@ export function renderSite(model: SiteModel, theme: Theme, customCss = false): M
 
   const footer = [
     `<p class="follow">Follow this site: <a href="${esc(href("feed.xml"))}">Atom feed</a>, ` +
+      (config.emailLink === null ? "" : `<a href="${esc(emailLink(config.emailLink, abs("feed.xml")))}">by email</a>, `) +
       `or from Mastodon or Bluesky, search for <strong>${esc(paths.origin.replace(/^https?:\/\//, ""))}</strong>.</p>`,
     config.credit ? `<p class="credit">Made with <a href="${esc(config.creditUrl)}">cycle-in</a></p>` : "",
   ]
@@ -158,7 +160,10 @@ ${first !== undefined && image !== undefined ? `<p><a href="${esc(href(postPath(
       const feedTitle = `${config.title}: ${g.name}`;
       const intro =
         `<p>${String(g.posts.length)} ${g.posts.length === 1 ? "post" : "posts"} in this ${kind}. ` +
-        `<a href="${esc(href(`${p}feed.xml`))}">Follow just this ${kind}</a> (Atom feed).</p>`;
+        `<a href="${esc(href(`${p}feed.xml`))}">Follow just this ${kind}</a> (Atom feed)` +
+        (kind === "category" && config.emailLink !== null
+          ? `, or <a class="email-link" href="${esc(emailLink(config.emailLink, abs(`${p}feed.xml`)))}">get it by email</a>.</p>`
+          : ".</p>");
       files.set(
         `${p}index.html`,
         theme.page(frame(g.name, p, [{ title: esc(feedTitle), href: esc(abs(`${p}feed.xml`)) }]), theme.list(esc(g.name), intro, cards(g.posts)), slots),

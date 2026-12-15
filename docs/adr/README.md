@@ -110,6 +110,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0011](0011-themes-are-chosen-in-config-with-fixed-slots-in-every-layout.md) | Themes are chosen in config, with fixed slots in every layout | Accepted |
 | [0012](0012-a-post-is-a-folder-with-an-index-md-and-a-versioned-header.md) | A post is a folder with an `index.md` and a versioned header | Accepted |
 | [0013](0013-share-links-are-plain-links-and-the-sites-one-script-only-adds-to-them.md) | Share links are plain links, and the site's one script only adds to them | Accepted |
+| [0014](0014-email-by-category-starts-as-a-link-to-a-readers-feed-to-email-service.md) | Email by category starts as a link to a reader's feed-to-email service | Accepted |
 | [1000](1000-template-standards-adrs-are-inherited.md) | Template standards ADRs are inherited, numbered 1000 and up | Accepted |
 | [1001](1001-project-conventions-is-the-canonical-standard.md) | project-conventions is the canonical provable-code standard | Accepted |
 | [1002](1002-provable-is-a-four-rung-ladder.md) | "Provable" means a four-rung ladder, and a project claims only the rungs CI enforces | Accepted |

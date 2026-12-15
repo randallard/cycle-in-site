@@ -16,11 +16,19 @@ live site shows the template's defaults and no posts yet.
 **2026-12-14: W5 built, share links on every post** (#5, ADR-0013 accepted by Ryan 2026-12-14):
 Facebook, X, Bluesky, Threads and Pinterest (with the image) as plain links; a Mastodon server box
 and Instagram's caption with Copy, added by the site's one small script, `theme/share.js`. Without
-script, every link and the caption still work. 39 unit and 22 browser tests.
+script, every link and the caption still work.
+
+**2026-12-14: W6's first step built, email by category as a link** (on `w6-email-by-category`,
+ADR-0014 accepted by Ryan 2026-12-14, [journal](journal/2026-12-14-2-w6-email-by-category-as-a-link.md)). Buttondown
+would cost $18 a month for tags and RSS-to-email, so Ryan chose no sending service first: each
+category page has "get it by email", and the footer has "by email" for the whole site, linking to
+Feedrabbit with the feed filled in. `email_link` in `site.yaml` picks another service or turns it
+off. 46 unit and 26 browser tests.
 
 **Next:** a first real post, in Ryan's own copy made with "Use this template" (decided
 2026-12-14: this repo stays the clean template), and a check that Mastodon and Bluesky can follow
-the site through Bridgy Fed. Then W6, email by category.
+the site through Bridgy Fed. A Buttondown or home-service (W7) sign-up form, if Ryan wants a list
+of his own.
 
 ## Architecture
 
@@ -69,3 +77,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
 - 2026-12-13: W4 merged (#1); e2e stubs YouTube after CI's axe run flagged its player ([journal](journal/2026-12-13-4-w4-merged-ci-caught-youtube.md)).
 - 2026-12-13: Pages on; the site is live ([journal](journal/2026-12-13-5-pages-on.md)).
 - 2026-12-14: W5, share links on every post; ADR-0013 (the site's one script) ([journal](journal/2026-12-14-1-w5-share-links.md)).
+- 2026-12-14: W6's first step, email by category as a link to a feed-to-email service; ADR-0014 ([journal](journal/2026-12-14-2-w6-email-by-category-as-a-link.md)).
