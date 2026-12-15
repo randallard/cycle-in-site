@@ -13,7 +13,7 @@ by eye in Chrome. main is protected like cycle-in's: eight required checks, so a
 CI. Pages is on (source: GitHub Actions; `DEPLOY_PAGES=true`), and every push to main deploys. The
 live site shows the template's defaults and no posts yet.
 
-**2026-12-14: W5 built, share links on every post** (on `w5-share-links`, ADR-0013 Proposed):
+**2026-12-14: W5 built, share links on every post** (#5, ADR-0013 accepted by Ryan 2026-12-14):
 Facebook, X, Bluesky, Threads and Pinterest (with the image) as plain links; a Mastodon server box
 and Instagram's caption with Copy, added by the site's one small script, `theme/share.js`. Without
 script, every link and the caption still work. 39 unit and 22 browser tests.
