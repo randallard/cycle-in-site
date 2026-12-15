@@ -21,6 +21,7 @@ export const plain: Theme = {
 <link rel="canonical" href="${f.canonical}">
 ${f.feeds.map((x) => `<link rel="alternate" type="application/atom+xml" title="${x.title}" href="${x.href}">`).join("\n")}
 ${f.stylesheets.map((h) => `<link rel="stylesheet" href="${h}">`).join("\n")}
+${f.scripts.map((h) => `<script type="module" src="${h}"></script>`).join("\n")}
 </head>
 <body>
 <header>

@@ -103,9 +103,13 @@ describe("renderSite (ADR-0008's properties)", () => {
     fc.assert(
       fc.property(arbPosts, (posts) => {
         const files = renderSite(buildModel(config, paths, posts), THEMES.get("plain")!);
+        // ADR-0013: the site's own share module is the one script allowed, and only on post pages.
+        const own = `<script type="module" src="${paths.base}theme/share.js"></script>`;
         for (const [path, text] of files) {
           expect(text, path).not.toContain(EVIL);
-          expect(text, path).not.toMatch(/<script|href="javascript:/i);
+          const owned = text.split(own).length - 1;
+          expect(owned, path).toBe(path.startsWith("posts/") ? 1 : 0);
+          expect(text.replace(own, ""), path).not.toMatch(/<script|href="javascript:/i);
         }
       }),
     );
@@ -137,11 +141,14 @@ describe("every theme places every slot (ADR-0011)", () => {
     stylesheets: [],
     feeds: [],
     nav: [],
+    scripts: ["/theme/[SCRIPT].js"],
   };
   for (const theme of THEMES.values()) {
     it(theme.name, () => {
       const page = theme.page(frame, theme.post("<article>a</article>", "more", slots), slots);
       for (const marker of ["[TOP]", "[AFTER]", "[SIDE]", "[FOOT]"]) expect(page).toContain(marker);
+      // ADR-0013: and loads the page's scripts, as modules.
+      expect(page).toContain('<script type="module" src="/theme/[SCRIPT].js"></script>');
       const order = ["[TOP]", "<article>", "[AFTER]", "[FOOT]"].map((m) => page.indexOf(m));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     });

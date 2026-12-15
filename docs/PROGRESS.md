@@ -1,6 +1,6 @@
 # Progress & Status
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-14_
 
 ## Status / next
 
@@ -13,9 +13,14 @@ by eye in Chrome. main is protected like cycle-in's: eight required checks, so a
 CI. Pages is on (source: GitHub Actions; `DEPLOY_PAGES=true`), and every push to main deploys. The
 live site shows the template's defaults and no posts yet.
 
-**Next:** a first real post, and a check that Mastodon and Bluesky can follow the site through
-Bridgy Fed. First decide whether Ryan's own site is this repo or a copy made from it (this repo
-is the template, so its `site.yaml` holds defaults).
+**2026-12-14: W5 built, share links on every post** (on `w5-share-links`, ADR-0013 Proposed):
+Facebook, X, Bluesky, Threads and Pinterest (with the image) as plain links; a Mastodon server box
+and Instagram's caption with Copy, added by the site's one small script, `theme/share.js`. Without
+script, every link and the caption still work. 39 unit and 22 browser tests.
+
+**Next:** a first real post, in Ryan's own copy made with "Use this template" (decided
+2026-12-14: this repo stays the clean template), and a check that Mastodon and Bluesky can follow
+the site through Bridgy Fed. Then W6, email by category.
 
 ## Architecture
 
@@ -63,3 +68,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
 - 2026-12-13: ADR-0012 (post format) and the W4 build ([journal](journal/2026-12-13-3-w4-the-first-build.md)).
 - 2026-12-13: W4 merged (#1); e2e stubs YouTube after CI's axe run flagged its player ([journal](journal/2026-12-13-4-w4-merged-ci-caught-youtube.md)).
 - 2026-12-13: Pages on; the site is live ([journal](journal/2026-12-13-5-pages-on.md)).
+- 2026-12-14: W5, share links on every post; ADR-0013 (the site's one script) ([journal](journal/2026-12-14-1-w5-share-links.md)).
