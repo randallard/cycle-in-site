@@ -16,7 +16,7 @@ live site shows the template's defaults and no posts yet.
 **2026-12-14: W5 built, share links on every post** (#5, ADR-0013 accepted by Ryan 2026-12-14):
 Facebook, X, Bluesky, Threads and Pinterest (with the image) as plain links; a Mastodon server box
 and Instagram's caption with Copy, added by the site's one small script, `theme/share.js`. Without
-script, every link and the caption still work. Merged as #5.
+script, every link and the caption still work.
 
 **2026-12-14: W6's first step built, email by category as a link** (on `w6-email-by-category`,
 ADR-0014 accepted by Ryan 2026-12-14, [journal](journal/2026-12-14-2-w6-email-by-category-as-a-link.md)). Buttondown
