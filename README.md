@@ -35,6 +35,17 @@ site's address in your own cycle-in, never in its code, so a fork of cycle-in ne
 someone else's site. Publishing a post from cycle-in, through GitHub's editor and without a token,
 is coming in story W2.
 
+## Linking to research
+
+If a post comes out of researching something, link it to the research site. Research sites are
+made from [research-kit](https://github.com/randallard/research-kit), one per topic: findings,
+sources and decisions, checked before they're published. In the post, link to the research site.
+In the research site's `mkdocs.yml`, list the post under `used_for`, so readers can go both ways.
+
+research-kit's [walkthrough](https://github.com/randallard/research-kit/blob/main/docs/walkthrough.md) starts with how cycle-in, this site
+and research sites fit together, and the path a newcomer takes between them. research-kit is new
+and still being verified: issues and pull requests are welcome.
+
 ## A post
 
 Each post is a folder in `posts/`, named `YYYY-MM-DD-short-name`, holding `index.md` and any

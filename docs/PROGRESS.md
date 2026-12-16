@@ -13,6 +13,8 @@ by eye in Chrome. main is protected like cycle-in's: eight required checks, so a
 CI. Pages is on (source: GitHub Actions; `DEPLOY_PAGES=true`), and every push to main deploys. The
 live site shows the template's defaults and no posts yet.
 
+**2026-12-16: linking to research** ([journal](journal/2026-12-16-1-linking-to-research.md)): the README's new "Linking to research" section says how a post and a [research-kit](https://github.com/randallard/research-kit) research site link both ways (by hand for now), and points to research-kit's walkthrough for how cycle-in, this site and research sites fit.
+
 **2026-12-14: W5 built, share links on every post** (#5, ADR-0013 accepted by Ryan 2026-12-14):
 Facebook, X, Bluesky, Threads and Pinterest (with the image) as plain links; a Mastodon server box
 and Instagram's caption with Copy, added by the site's one small script, `theme/share.js`. Without
