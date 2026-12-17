@@ -1,6 +1,8 @@
 # Native build scripts are blocked by default (ADR-0003, the template's posture, ADR-1016).
 # Anything listed here has been individually reviewed, not blanket-approved.
-onlyBuiltDependencies: []
+# (pnpm 11 replaced `onlyBuiltDependencies` with `allowBuilds`, and pnpm 12 ignores the old key in
+# silence; pnpm 13 fails the install on it. Stance review 2026-12-16.)
+allowBuilds: {}
 strictDepBuilds: true
 
 # Install-time supply-chain gates, pnpm's recommended baseline (ADR-1016). They apply to every

@@ -1,8 +1,10 @@
 # Progress & Status
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-16_
 
 ## Status / next
+
+**Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; no stance review yet; no `.env.example`; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
 **Status:** the first build works and is live at https://randallard.github.io/cycle-in-site/
 (story W4, PRs #1 and #2). `pnpm build` turns `site.yaml` and `posts/` into `dist/`: post, item,
