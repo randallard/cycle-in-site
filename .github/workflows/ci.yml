@@ -19,6 +19,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A new site's first push comes before Pages is on, so it can't deploy. This is the Run workflow
+  # button that builds it without a commit; it also picks up a changed repo name or About text.
+  workflow_dispatch: {}
 
 permissions:
   contents: read
