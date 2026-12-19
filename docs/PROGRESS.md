@@ -1,10 +1,14 @@
 # Progress & Status
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-18_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; no stance review yet; no `.env.example`; PROGRESS date line) ([note](compliance/2026-12-16.md))
+
+**2026-12-18 (1): a Run workflow button, so a new site can go live without a commit** ([journal](journal/2026-12-18-1-a-new-site-needs-a-second-build.md)), same branch `site-defaults-from-repo`, in its PR with auto-merge. **Next:** one real site made from the template, start to finish.
+
+**2026-12-17 (1): title, author and description default to the repo's** ([journal](journal/2026-12-17-1-title-and-description-from-the-repo.md)), on `site-defaults-from-repo`. The build reads the repo's name, About text and owner from the Actions event; `site.yaml` overrides them. Existing copies don't get it: a template copy never takes later template changes. **Next:** a story for copies taking template updates; cycle-in's "Name your site" step wording to match.
 
 **Status:** the first build works and is live at https://randallard.github.io/cycle-in-site/
 (story W4, PRs #1 and #2). `pnpm build` turns `site.yaml` and `posts/` into `dist/`: post, item,

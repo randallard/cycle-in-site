@@ -1,7 +1,9 @@
 # Your site's settings. Everything is optional; these are the defaults.
-title: My cycle-in site
-author: Anonymous
-description: Posts published from cycle-in.
+# Title, author and description come from the repo itself unless you set them here: its name,
+# its owner, and the About text on its GitHub page.
+# title: My cycle-in site
+# author: Anonymous
+# description: Posts published from cycle-in.
 lang: en
 theme: plain
 # The "Made with cycle-in" line at the foot of every page. Set to false to remove it.

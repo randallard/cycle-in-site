@@ -1,5 +1,6 @@
 // The site's own settings, from `site.yaml`. Missing optional fields take the defaults below, so
-// a fresh copy of the template builds with nothing filled in.
+// a fresh copy of the template builds with nothing filled in. Title, author and description fall
+// back first to what the repo says about itself (its name, owner and About text), then to these.
 import { parse as parseYaml } from "yaml";
 import { DEFAULT_EMAIL_LINK, emailLinkProblem } from "./email.ts";
 import type { Parsed } from "./post.ts";
@@ -21,12 +22,25 @@ export interface SiteConfig {
   readonly emailLink: string | null;
 }
 
+/** What the repo says about itself, from the push that started the build: its name, its About
+ * text, its owner. Each one is what the site uses when `site.yaml` leaves that field out. */
+export interface RepoFacts {
+  readonly name?: string | undefined;
+  readonly description?: string | undefined;
+  readonly owner?: string | undefined;
+}
+
+/** A repo name as a title: `my-cycle-in` reads as "my cycle in". */
+export const titleFromRepo = (name: string): string => name.replace(/[-_.]+/g, " ").trim();
+
+const given = (v: string | undefined): string | undefined => (v === undefined || v.trim() === "" ? undefined : v.trim());
+
 // Until story W9's splash page exists, the credit points at cycle-in's repo.
 export const DEFAULT_CREDIT_URL = "https://github.com/randallard/cycle-in";
 
 const KNOWN = new Set(["title", "author", "description", "lang", "url", "base", "theme", "credit", "credit_url", "email_link"]);
 
-export function parseConfig(source: string, themes: readonly string[]): Parsed<SiteConfig> {
+export function parseConfig(source: string, themes: readonly string[], repo: RepoFacts = {}): Parsed<SiteConfig> {
   const errors: string[] = [];
   const fail = (m: string): void => {
     errors.push(`site.yaml: ${m}`);
@@ -90,9 +104,9 @@ export function parseConfig(source: string, themes: readonly string[]): Parsed<S
   }
 
   const config: SiteConfig = {
-    title: str("title", "My cycle-in site"),
-    author: str("author", "Anonymous"),
-    description: str("description", "Posts published from cycle-in."),
+    title: str("title", given(titleFromRepo(repo.name ?? "")) ?? "My cycle-in site"),
+    author: str("author", given(repo.owner) ?? "Anonymous"),
+    description: str("description", given(repo.description) ?? "Posts published from cycle-in."),
     lang: str("lang", "en"),
     url,
     base,

@@ -4,7 +4,7 @@
 import { stripTypeScriptTypes } from "node:module";
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { parseConfig } from "./core/config.ts";
+import { type RepoFacts, parseConfig } from "./core/config.ts";
 import { sitePaths } from "./core/paths.ts";
 import { type Post, parsePost } from "./core/post.ts";
 import { renderSite } from "./core/render.ts";
@@ -24,7 +24,7 @@ const exists = async (p: string): Promise<boolean> =>
 async function main(): Promise<number> {
   const errors: string[] = [];
   const configText = (await exists(configPath)) ? await readFile(configPath, "utf8") : "";
-  const config = parseConfig(configText, [...THEMES.keys()]);
+  const config = parseConfig(configText, [...THEMES.keys()], await repoFacts());
   if (!config.ok) errors.push(...config.errors);
 
   const posts: Post[] = [];
@@ -84,6 +84,21 @@ async function main(): Promise<number> {
 
 process.exitCode = await main();
 
+/** In GitHub Actions, the repo's name, About text and owner, from the event that started the run
+ * (GITHUB_EVENT_PATH): no API call and no token. Elsewhere, or if it can't be read, nothing. */
+async function repoFacts(): Promise<RepoFacts> {
+  const path = process.env["GITHUB_EVENT_PATH"];
+  if (path === undefined || !(await exists(path))) return {};
+  try {
+    const event: unknown = JSON.parse(await readFile(path, "utf8"));
+    const repo = field(event, "repository");
+    const text = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+    return { name: text(field(repo, "name")), description: text(field(repo, "description")), owner: text(field(field(repo, "owner"), "login")) };
+  } catch {
+    return {};
+  }
+}
+
 /** A TypeScript file as a browser module: types stripped, and the core's import pointed at the
  * copy served beside it. Fails the build if the import isn't where it's expected. */
 function browserModule(source: string): string {
@@ -91,4 +106,9 @@ function browserModule(source: string): string {
   const fixed = js.replace(/from "\.\.\/core\/share\.ts"/g, 'from "./share-core.js"');
   if (/\.ts"/.test(fixed)) throw new Error("A browser module imports a .ts file the build doesn't serve.");
   return fixed;
+}
+
+/** A field of a parsed JSON object, or undefined. */
+function field(v: unknown, key: string): unknown {
+  return typeof v === "object" && v !== null && key in v ? (v as Record<string, unknown>)[key] : undefined;
 }
