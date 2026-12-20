@@ -1,7 +1,7 @@
 # cycle-in-site
 
 A template for a **cycle-in public site**: the posts you publish from
-[cycle-in](https://github.com/randallard/cycle-in), as pages and feeds on GitHub Pages.
+[cycle-in](https://github.com/rk-cycle-in/cycle-in), as pages and feeds on GitHub Pages.
 
 > **Status: the first build works** (pages and feeds from posts, the `plain` theme), and this repo's
 > own copy is live at https://randallard.github.io/cycle-in-site/. Every post has share links
