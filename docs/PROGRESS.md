@@ -4,6 +4,8 @@ _Last updated: 2026-12-18_
 
 ## Status / next
 
+**2026-12-20: W16, sites get this repo's fixes by themselves** ([ADR-0015](adr/0015-a-site-builds-with-this-repos-action-at-a-major-tag.md), Accepted; [journal](journal/2026-12-20-2-w16-shared-builder.md)). This repo becomes the builder, an action sites use at `@v1`, and moves to `rk-cycle-in`, with a small starter template for new sites. **Next:** move the repo (Ryan's OK at the time), build `action.yml` and the starter, then move Ryan's site over.
+
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; no stance review yet; no `.env.example`; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
 **2026-12-18 (1): a Run workflow button, so a new site can go live without a commit** ([journal](journal/2026-12-18-1-a-new-site-needs-a-second-build.md)), same branch `site-defaults-from-repo`, in its PR with auto-merge. **Next:** one real site made from the template, start to finish.
