@@ -4,7 +4,7 @@ _Last updated: 2026-12-18_
 
 ## Status / next
 
-**2026-12-20: W16, sites get this repo's fixes by themselves** ([ADR-0015](adr/0015-a-site-builds-with-this-repos-action-at-a-major-tag.md), Accepted; [journal](journal/2026-12-20-2-w16-shared-builder.md)). This repo becomes the builder, an action sites use at `@v1`, and moves to `rk-cycle-in`, with a small starter template for new sites. **Moved** to `rk-cycle-in` the same day. **`action.yml` built** on `w16-action`, in its PR (merged when Ryan says, after its CI run) ([journal](journal/2026-12-20-3-w16-the-action.md)). **Next:** the `v1` tag, then the starter, then Ryan's site.
+**2026-12-20: W16, sites get this repo's fixes by themselves** ([ADR-0015](adr/0015-a-site-builds-with-this-repos-action-at-a-major-tag.md), Accepted; [journal](journal/2026-12-20-2-w16-shared-builder.md)). This repo becomes the builder, an action sites use at `@v1`, and moves to `rk-cycle-in`, with a small starter template for new sites. **Moved** to `rk-cycle-in` the same day. **`action.yml` merged** (#14, [journal](journal/2026-12-20-3-w16-the-action.md)); **`v1` released and protected**, and **the starter** is live at `rk-cycle-in/cycle-in-site-starter` ([journal](journal/2026-12-20-4-w16-v1-and-the-starter.md)). **Next:** cycle-in's template link and O11 point at the starter; then Ryan's site moves over.
 
 **Standards:** last compliance review 2026-12-16: mostly compliant, 4 gaps (ADRs 1026–1035 not copied in; no stance review yet; no `.env.example`; PROGRESS date line) ([note](compliance/2026-12-16.md))
 
