@@ -1,0 +1,43 @@
+# ADR-0015 (story W16): a site's workflow builds its site.yaml and posts/ with this, at @v1, and
+# deploys the folder itself. This runs with whatever rights the calling job has; a site's build job
+# has only `contents: read`, and Pages rights stay in its separate deploy job.
+name: Build a cycle-in site
+description: Builds a repo's site.yaml and posts/ into a folder ready for GitHub Pages.
+inputs:
+  site:
+    description: The folder holding site.yaml and posts/, relative to the workspace.
+    required: false
+    default: "."
+  out:
+    description: Where the built site goes, relative to `site`.
+    required: false
+    default: _site
+runs:
+  using: composite
+  steps:
+    # pnpm's setup reads a package.json only inside the site's own repo, so the version comes from
+    # this repo's, the one place it's set.
+    - id: pm
+      shell: bash
+      env:
+        BUILDER: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        v=$(node -e 'const p=require(process.argv[1]); process.stdout.write(p.packageManager.split("@")[1])' "$BUILDER/package.json")
+        echo "pnpm=$v" >> "$GITHUB_OUTPUT"
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        version: ${{ steps.pm.outputs.pnpm }}
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 26 # ADR-1022
+    # Only what the build needs, from this repo's lockfile, under its .npmrc and supply-chain gates.
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: pnpm install --frozen-lockfile --prod
+    - shell: bash
+      working-directory: ${{ inputs.site }}
+      env:
+        BUILDER: ${{ github.action_path }}
+        OUT_DIR: ${{ inputs.out }}
+      run: node "$BUILDER/src/build.ts"
