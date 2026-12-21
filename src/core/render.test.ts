@@ -7,7 +7,7 @@ import { DEFAULT_EMAIL_LINK } from "./email.ts";
 import type { Post } from "./post.ts";
 import { categoryPath, itemPath, postPath, renderSite, tagPath } from "./render.ts";
 import { buildModel } from "./site.ts";
-import { slugify } from "./text.ts";
+import { esc, slugify } from "./text.ts";
 import type { Frame, Slots } from "./theme.ts";
 
 const EVIL = "<x-evil>";
@@ -37,6 +37,7 @@ const arbPost = fc
     category: name,
     tags: fc.uniqueArray(name, { maxLength: 3, selector: (t) => slugify(t) }),
     body: fc.string().map((s) => `${s}\n\n${EVIL} <script>x</script> [l](javascript:alert(1))`),
+    author: fc.option(fc.constantFrom("Sam", `Partner ${EVIL}`), { nil: null }),
   })
   .map(
     (r): Post => ({
@@ -51,6 +52,7 @@ const arbPost = fc
       tags: r.tags.map((t) => ({ name: t, slug: slugify(t) })),
       video: null,
       images: [],
+      author: r.author,
       body: r.body,
     }),
   );
@@ -96,6 +98,23 @@ describe("renderSite (ADR-0008's properties)", () => {
             .sort((a, b) => b.time - a.time || (a.dir < b.dir ? 1 : -1))
             .map((p) => paths.base + postPath(p));
           expect(listed).toEqual(want);
+        }
+      }),
+    );
+  });
+
+  it("signs each post's page and feed entry with its own author, or the site's (ADR-0016)", () => {
+    fc.assert(
+      fc.property(arbPosts, (posts) => {
+        const files = renderSite(buildModel(config, paths, posts), THEMES.get("plain")!);
+        const feed = files.get("feed.xml")!;
+        for (const p of posts) {
+          const page = files.get(`${postPath(p)}index.html`)!;
+          const byline = /class="p-author h-card">([^<]*)</.exec(page)?.[1];
+          expect(byline, p.dir).toBe(esc(p.author ?? config.author));
+          const entry = feed.split("<entry>").find((e) => e.includes(`${paths.origin}${postPath(p)}<`)) ?? "";
+          const named = /<author><name>([^<]*)<\/name><\/author>/.exec(entry)?.[1] ?? null;
+          expect(named, p.dir).toBe(p.author === null ? null : esc(p.author));
         }
       }),
     );

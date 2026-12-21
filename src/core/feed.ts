@@ -31,6 +31,8 @@ export function atomFeed(f: FeedSpec): string {
       `    <link rel="alternate" type="text/html" href="${url}"/>`,
       `    <published>${esc(p.date)}</published>`,
       `    <updated>${esc(p.date)}</updated>`,
+      // ADR-0016: a post's own author, where it has one, over the feed's.
+      ...(p.author === null ? [] : [`    <author><name>${esc(p.author)}</name></author>`]),
       cats,
       `    <content type="html">${esc(f.content(p))}</content>`,
       "  </entry>",

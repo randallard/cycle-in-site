@@ -42,6 +42,15 @@ describe("parsePost (ADR-0012)", () => {
     expect(r.ok && r.value.itemName).toBe("Cello scales");
   });
 
+  it("reads format 2's author (ADR-0016), and format 1 has none", () => {
+    const two = parsePost("2026-12-13-cello-scales", header(`${good.replace("format: 1", "format: 2")}\nauthor: Sam Partner`));
+    expect(two.ok && two.value.author).toBe("Sam Partner");
+    const one = parsePost("2026-12-13-cello-scales", header(good));
+    expect(one.ok && one.value.author).toBeNull();
+    const twoWithout = parsePost("2026-12-13-cello-scales", header(good.replace("format: 1", "format: 2")));
+    expect(twoWithout.ok && twoWithout.value.author).toBeNull();
+  });
+
   it.each([
     ["title", /`title` is missing/],
     ["date", /`date` is missing/],
@@ -57,7 +66,9 @@ describe("parsePost (ADR-0012)", () => {
   it.each([
     ["an unknown field", `${good}\ncolour: blue`, /unknown field `colour`/],
     ["a date with no offset", good.replace("-08:00", ""), /`date` must be/],
-    ["a format it doesn't know", good.replace("format: 1", "format: 2"), /`format: 2` isn't one/],
+    ["a format it doesn't know", good.replace("format: 1", "format: 3"), /`format: 3` isn't one/],
+    ["an author in format 1", `${good}\nauthor: Sam`, /`author` needs `format: 2`/],
+    ["an empty author", `${good.replace("format: 1", "format: 2")}\nauthor: ""`, /`author` is empty/],
     ["an item that isn't a slug", good.replace("item: cello-scales", "item: Cello Scales"), /`item` must be a slug/],
     ["a video that isn't a web link", `${good}\nvideo: javascript:alert(1)`, /`video` must be a web link/],
     ["an image without alt text", `${good}\nimages:\n  - file: a.jpg`, /needs `alt` text/],

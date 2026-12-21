@@ -76,6 +76,11 @@ Your notes, in Markdown.
 `alt` text. If a post has a mistake, the build stops and says which file and field. The full rules
 are in [ADR-0012](docs/adr/0012-a-post-is-a-folder-with-an-index-md-and-a-versioned-header.md).
 
+**`format: 2`** is the same plus an optional `author: Your Name`, for a site more than one person
+posts to. The post and its feed entries are signed with it, rather than with `site.yaml`'s `author`
+([ADR-0016](docs/adr/0016-post-format-2-adds-the-posts-own-author.md)). cycle-in writes it once
+you've given it your name.
+
 ## The look
 
 `theme: plain` in `site.yaml` picks the theme. For colours and fonts, add a `custom.css` at the top
