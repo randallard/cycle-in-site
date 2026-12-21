@@ -1,9 +1,12 @@
 // The shell (ADR-0008): read `site.yaml` and `posts/`, hand them to the pure core, write `dist/`.
 // Run as `node src/build.ts`. SITE_CONFIG, POSTS_DIR and OUT_DIR change where it reads and writes
-// (the tests build a fixture site this way).
+// (the tests build a fixture site this way). The site's files are read from where it runs; the
+// builder's own (themes, the share script) from beside this file, so a site's workflow can run it
+// from this repo's action (ADR-0015).
 import { stripTypeScriptTypes } from "node:module";
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { type RepoFacts, parseConfig } from "./core/config.ts";
 import { sitePaths } from "./core/paths.ts";
 import { type Post, parsePost } from "./core/post.ts";
@@ -14,6 +17,8 @@ import { THEMES } from "./themes.ts";
 const configPath = process.env["SITE_CONFIG"] ?? "site.yaml";
 const postsDir = process.env["POSTS_DIR"] ?? "posts";
 const outDir = process.env["OUT_DIR"] ?? "dist";
+/** This repo's root: where its themes, dependencies and browser script are. */
+const builder = (path: string): string => join(fileURLToPath(new URL("..", import.meta.url)), path);
 
 const exists = async (p: string): Promise<boolean> =>
   access(p).then(
@@ -72,11 +77,11 @@ async function main(): Promise<number> {
   for (const p of posts)
     for (const img of p.images) await copyFile(join(postsDir, p.dir, img.file), join(outDir, "posts", p.dir, img.file));
   await mkdir(join(outDir, "theme"), { recursive: true });
-  for (const s of theme.stylesheets) await copyFile(s.from, join(outDir, "theme", s.as));
+  for (const s of theme.stylesheets) await copyFile(builder(s.from), join(outDir, "theme", s.as));
   if (customCss) await copyFile("custom.css", join(outDir, "theme", "custom.css"));
   // ADR-0013: the share script and the core it imports, as plain modules.
   for (const [from, as] of [["src/browser/share.ts", "share.js"], ["src/core/share.ts", "share-core.js"]] as const)
-    await writeFile(join(outDir, "theme", as), browserModule(await readFile(from, "utf8")));
+    await writeFile(join(outDir, "theme", as), browserModule(await readFile(builder(from), "utf8")));
 
   console.log(`Built ${String(posts.length)} posts into ${outDir}/ (base ${model.paths.base}).`);
   return 0;

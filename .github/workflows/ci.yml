@@ -142,6 +142,29 @@ jobs:
         with:
           path: dist
 
+  # ADR-0015: the action builds a site from the site's own folder, as a site's workflow runs it.
+  # From a folder that isn't this repo's root, so nothing is found by luck.
+  site-action:
+    name: build a site with the action
+    needs: detect
+    if: needs.detect.outputs.ts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # ADR-1005
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp -r test/fixtures .site-check
+      - uses: ./
+        with:
+          site: .site-check
+      - name: the site, its theme and its script are there
+        run: |
+          set -euo pipefail
+          for f in index.html theme/water.min.css theme/plain.css theme/share.js; do
+            test -s ".site-check/_site/$f" || { echo "missing: $f"; exit 1; }
+          done
+
   e2e:
     name: e2e (playwright + axe)
     needs: detect
