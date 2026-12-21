@@ -23,16 +23,18 @@ export interface Post {
   readonly tags: readonly { readonly name: string; readonly slug: string }[];
   readonly video: string | null;
   readonly images: readonly PostImage[];
+  /** Who wrote it (format 2, ADR-0016); null signs it with the site's author. */
+  readonly author: string | null;
   /** The Markdown notes, not yet rendered. */
   readonly body: string;
 }
 
 export type Parsed<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly errors: readonly string[] };
 
-export const FORMATS = [1] as const;
+export const FORMATS = [1, 2] as const;
 export const POST_DIR = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp|gif|avif)$/i;
-const KNOWN = new Set(["title", "date", "item", "item_name", "category", "tags", "video", "images", "format"]);
+const KNOWN = new Set(["title", "date", "item", "item_name", "category", "tags", "video", "images", "author", "format"]);
 
 /** Split `---\n<header>\n---\n<body>`. Null when there's no header block. */
 export function splitHeader(text: string): { header: string; body: string } | null {
@@ -89,12 +91,20 @@ export function parsePost(dir: string, source: string): Parsed<Post> {
   for (const key of Object.keys(data)) if (!KNOWN.has(key)) fail(`unknown field \`${key}\``);
 
   const format = data["format"];
-  if (format === undefined) fail("`format` is missing (this version is `format: 1`)");
+  if (format === undefined) fail("`format` is missing (`format: 1`, or `format: 2` for a post with an `author`)");
   else if (!(FORMATS as readonly unknown[]).includes(format))
     fail(`\`format: ${JSON.stringify(format)}\` isn't one this build reads (it reads ${FORMATS.join(", ")})`);
 
   const title = text(data["title"]);
   if (title === null) fail("`title` is missing or empty");
+
+  // ADR-0016: format 2 is format 1 plus an optional author.
+  const authorRaw = data["author"];
+  const author = text(authorRaw);
+  if (authorRaw !== undefined) {
+    if (author === null) fail("`author` is empty");
+    else if (format === 1) fail("`author` needs `format: 2`");
+  }
 
   const date = typeof data["date"] === "string" ? data["date"].trim() : null;
   let time = NaN;
@@ -175,6 +185,7 @@ export function parsePost(dir: string, source: string): Parsed<Post> {
       tags,
       video,
       images,
+      author,
       body: split.body,
     },
   };

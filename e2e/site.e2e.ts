@@ -59,6 +59,16 @@ test("a post shows its video, its notes as text, and links to its item", async (
   await expect(page.locator(".posts .p-name")).toHaveText(["Cleaner shifts", "Cello scales: two octaves"]);
 });
 
+test("a post is signed by its own author, or the site's (ADR-0016)", async ({ page, request }) => {
+  await page.goto("posts/2026-12-13-renew-licence/");
+  await expect(page.locator(".meta .p-author")).toHaveText("Sam Partner");
+  await page.goto("posts/2026-12-10-cello-scales/");
+  await expect(page.locator(".meta .p-author")).toHaveText("Test Author");
+  const feed = await (await request.get("feed.xml")).text();
+  const entry = feed.split("<entry>").find((e) => e.includes("Licence renewed")) ?? "";
+  expect(entry).toContain("<author><name>Sam Partner</name></author>");
+});
+
 test("a post's image is served with its alt text", async ({ page }) => {
   await page.goto("posts/2026-12-12-cello-scales-again/");
   const img = page.getByRole("img", { name: "Left hand at the fourth-position shift" });

@@ -112,6 +112,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0013](0013-share-links-are-plain-links-and-the-sites-one-script-only-adds-to-them.md) | Share links are plain links, and the site's one script only adds to them | Accepted |
 | [0014](0014-email-by-category-starts-as-a-link-to-a-readers-feed-to-email-service.md) | Email by category starts as a link to a reader's feed-to-email service | Accepted |
 | [0015](0015-a-site-builds-with-this-repos-action-at-a-major-tag.md) | A site builds with this repo's action at a major tag, and holds only its own content | Accepted |
+| [0016](0016-post-format-2-adds-the-posts-own-author.md) | Post format 2 adds the post's own author | Accepted |
 | [1000](1000-template-standards-adrs-are-inherited.md) | Template standards ADRs are inherited, numbered 1000 and up | Accepted |
 | [1001](1001-project-conventions-is-the-canonical-standard.md) | project-conventions is the canonical provable-code standard | Accepted |
 | [1002](1002-provable-is-a-four-rung-ladder.md) | "Provable" means a four-rung ladder, and a project claims only the rungs CI enforces | Accepted |

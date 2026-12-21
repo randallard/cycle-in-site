@@ -94,7 +94,7 @@ ${first !== undefined && image !== undefined ? `<p><a href="${esc(href(postPath(
     ].join(" · ");
   };
 
-  const author = `<span class="p-author h-card">${esc(config.author)}</span>`;
+  const author = (p: Post): string => `<span class="p-author h-card">${esc(p.author ?? config.author)}</span>`;
 
   const card = (p: Post): string =>
     `<li class="h-entry"><a class="p-name u-url" href="${esc(href(postPath(p)))}">${esc(p.title)}</a>` +
@@ -140,7 +140,7 @@ ${first !== undefined && image !== undefined ? `<p><a href="${esc(href(postPath(
     const path = postPath(p);
     const article =
       `<article class="h-entry">\n<h1 class="p-name">${esc(p.title)}</h1>\n` +
-      `<p class="meta">${meta(p)} · by ${author} <a class="u-url" href="${esc(abs(path))}" hidden>link</a></p>\n` +
+      `<p class="meta">${meta(p)} · by ${author(p)} <a class="u-url" href="${esc(abs(path))}" hidden>link</a></p>\n` +
       `<div class="e-content">\n${postContent(p, href(path))}\n</div>\n</article>`;
     const more = `${share(p)}\n<p class="more">More from <a href="${esc(href(itemPath(p.item)))}">${esc(p.itemName)}</a></p>`;
     files.set(`${path}index.html`, theme.page(frame(p.title, path, [], ["theme/share.js"]), theme.post(article, more, slots), slots));
