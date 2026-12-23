@@ -1,5 +1,5 @@
 # ADR-0013: Share links are plain links, and the site's one script only adds to them
-- Status: Accepted
+- Status: Superseded by [ADR-0019](0019-one-row-of-share-links-with-copy-link-and-the-rest-under-more.md) (what the script does, and the layout); the rest stands, restated there
 - Date: 2026-12-14
 - Deciders: Ryan (story W5, "go ahead with the pr and w5"); drafted by Claude; accepted by Ryan 2026-12-14
 

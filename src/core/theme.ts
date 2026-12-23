@@ -20,6 +20,8 @@ export interface Frame {
   readonly title: string;
   /** The site's name, linked home in the header. */
   readonly siteTitle: string;
+  /** This is the home page, whose heading is already the site's name. */
+  readonly atHome: boolean;
   readonly description: string;
   readonly home: string;
   readonly canonical: string;

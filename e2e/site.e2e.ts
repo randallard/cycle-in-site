@@ -8,6 +8,7 @@ const PAGES = [
   "items/cello-scales/",
   "categories/music/",
   "tags/cello/",
+  "follow/",
   "not-a-page/",
 ];
 

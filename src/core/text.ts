@@ -43,3 +43,18 @@ export function displayDate(iso: string): string {
   const [, y, mo, d] = m;
   return `${String(Number(d))} ${MONTHS[Number(mo) - 1] ?? ""} ${y ?? ""}`;
 }
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "2026-12-13T14:20:00-08:00" → "December 2026": the heading a post sits under, in the author's zone. */
+export function monthHeading(iso: string): string {
+  const m = ISO_DATE.exec(iso);
+  if (m === null) return iso;
+  return `${MONTH_NAMES[Number(m[2]) - 1] ?? ""} ${m[1] ?? ""}`;
+}
+
+/** "2026-12-05T08:00:00-08:00" → "5": the day of the author's month. */
+export function dayOfMonth(iso: string): string {
+  const m = ISO_DATE.exec(iso);
+  return m === null ? "" : String(Number(m[3]));
+}

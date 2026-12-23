@@ -1,6 +1,6 @@
-// Story W5 (ADR-0013): the site's only script, loaded on post pages as a module. It adds two things
-// plain links can't do, asking which Mastodon server and copying the Instagram caption, and nothing
-// else on the page depends on it. The build strips the types and points the import at share-core.js.
+// Story W5 (ADR-0019, after ADR-0013): the site's only script, loaded on post pages as a module. It
+// adds three things plain links can't do: copying the post's link, asking which Mastodon server, and
+// copying the Instagram caption. Nothing else on the page depends on it. The build strips the types and points the import at share-core.js.
 import { mastodonServer, mastodonUrl } from "../core/share.ts";
 
 const KEY = "cycle-in-site.mastodon-server";
@@ -31,6 +31,21 @@ if (form !== null) {
       // Not remembered; it still shares.
     }
     window.open(mastodonUrl(server, form.dataset["text"] ?? ""), "_blank", "noopener");
+  });
+}
+
+const link = document.querySelector<HTMLButtonElement>("button.share-copylink");
+if (link !== null) {
+  link.hidden = false;
+  link.addEventListener("click", () => {
+    navigator.clipboard.writeText(link.dataset["url"] ?? location.href).then(
+      () => {
+        link.textContent = "Link copied";
+      },
+      () => {
+        link.textContent = "Copy it from the address bar";
+      },
+    );
   });
 }
 
