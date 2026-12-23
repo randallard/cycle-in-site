@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { displayDate, esc, slugify, SLUG } from "./text.ts";
+import { dayOfMonth, displayDate, esc, monthHeading, slugify, SLUG } from "./text.ts";
 import { youtubeId } from "./video.ts";
 
 describe("esc", () => {
@@ -38,5 +38,25 @@ describe("youtubeId", () => {
     ["https://youtu.be/not-an-id", null],
   ])("%s → %s", (url, id) => {
     expect(youtubeId(url)).toBe(id);
+  });
+});
+
+describe("monthHeading and dayOfMonth", () => {
+  it("read the author's own date, whatever the offset", () => {
+    expect(monthHeading("2026-12-31T23:30:00-08:00")).toBe("December 2026");
+    expect(dayOfMonth("2026-12-31T23:30:00-08:00")).toBe("31");
+    expect(monthHeading("2027-01-05T08:00:00Z")).toBe("January 2027");
+    expect(dayOfMonth("2027-01-05T08:00:00Z")).toBe("5");
+  });
+  it("agree with displayDate for every valid date", () => {
+    fc.assert(
+      fc.property(fc.date({ min: new Date("1970-01-01"), max: new Date("2999-12-31"), noInvalidDate: true }), (d) => {
+        const iso = d.toISOString();
+        const [day, mon, year] = displayDate(iso).split(" ");
+        expect(dayOfMonth(iso)).toBe(day);
+        expect(monthHeading(iso).startsWith(mon ?? "?")).toBe(true);
+        expect(monthHeading(iso).endsWith(` ${year ?? "?"}`)).toBe(true);
+      }),
+    );
   });
 });

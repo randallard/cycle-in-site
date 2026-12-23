@@ -1,5 +1,6 @@
-// Story W5 (ADR-0013): share links on every post. Links work without script; the share module adds
-// the Mastodon server box and Copy caption. No test reaches the network.
+// Story W5 (ADR-0019, after ADR-0013): one row of share links on every post, the rest under More….
+// Links work without script; the share module adds Copy link, the Mastodon server box and Copy
+// caption. No test reaches the network.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -7,13 +8,19 @@ const POST = "posts/2026-12-12-cello-scales-again/";
 const ORIGIN = "http://127.0.0.1:4319/site/";
 
 const share = (page: Page) => page.locator("section.share");
+const more = async (page: Page): Promise<void> => {
+  await share(page).getByText("More…", { exact: true }).click();
+};
 
 test("a post's share links open each platform's post box with its title and address", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(POST);
   const links = share(page).locator(".share-links a");
-  await expect(links).toHaveText(["Facebook", "X", "Bluesky", "Threads", "Pinterest"]);
+  // Three in the row; Threads and Pinterest under More….
+  await expect(share(page).locator(".share-row > .share-links a")).toHaveText(["Bluesky", "Facebook", "X"]);
+  await expect(links).toHaveText(["Bluesky", "Facebook", "X", "Threads", "Pinterest"]);
+  await more(page);
   const url = `${ORIGIN}${POST}`;
   const href = async (name: string): Promise<URL> => new URL((await share(page).getByRole("link", { name, exact: true }).getAttribute("href")) ?? "");
   expect((await href("Facebook")).searchParams.get("u")).toBe(url);
@@ -34,12 +41,13 @@ test("a post's share links open each platform's post box with its title and addr
 
 test("a post without images has no Pinterest link", async ({ page }) => {
   await page.goto("posts/2026-12-10-cello-scales/");
-  await expect(share(page).locator(".share-links a")).toHaveText(["Facebook", "X", "Bluesky", "Threads"]);
+  await expect(share(page).locator(".share-links a")).toHaveText(["Bluesky", "Facebook", "X", "Threads"]);
 });
 
 test("Mastodon asks which server, refuses a bad one, shares there, and remembers it", async ({ page, context }) => {
   await context.route("https://mastodon.example/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Share</title>" }));
   await page.goto(POST);
+  await more(page);
   const box = share(page).locator("form.share-mastodon");
   await box.getByLabel("Mastodon server").fill("not a server");
   await box.getByRole("button", { name: "Share on Mastodon" }).click();
@@ -51,13 +59,14 @@ test("Mastodon asks which server, refuses a bad one, shares there, and remembers
   expect(u.searchParams.get("text")).toBe(`Cleaner shifts ${ORIGIN}${POST}`);
   await expect(box.getByRole("alert")).toHaveText("");
   await page.goto("posts/2026-12-10-cello-scales/");
+  await more(page);
   await expect(share(page).getByLabel("Mastodon server")).toHaveValue("mastodon.example");
 });
 
 test("Instagram: the image to save and the caption to copy", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto(POST);
-  await share(page).getByText("Instagram", { exact: true }).click();
+  await more(page);
   await expect(share(page).getByRole("link", { name: "Save the image" })).toHaveAttribute("href", `/site/${POST}shift.png`);
   const caption = share(page).getByLabel("Caption");
   await expect(caption).toHaveValue(`Cleaner shifts\n\n#cello\n\n${ORIGIN}${POST}`);
@@ -68,13 +77,22 @@ test("Instagram: the image to save and the caption to copy", async ({ page, cont
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await caption.inputValue());
 });
 
+test("Copy link copies the post's address", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(POST);
+  await share(page).getByRole("button", { name: "Copy link" }).click();
+  await expect(share(page).getByRole("button", { name: "Link copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${ORIGIN}${POST}`);
+});
+
 test.describe("without script", () => {
   test.use({ javaScriptEnabled: false });
   test("the links and the caption are all there; the extras stay hidden", async ({ page }) => {
     await page.goto(POST);
     await expect(share(page).locator(".share-links a")).toHaveCount(5);
+    await expect(share(page).locator("button.share-copylink")).toBeHidden();
+    await more(page);
     await expect(share(page).locator("form.share-mastodon")).toBeHidden();
-    await share(page).getByText("Instagram", { exact: true }).click();
     await expect(share(page).getByLabel("Caption")).toBeVisible();
     await expect(share(page).locator("button.share-copy")).toBeHidden();
   });

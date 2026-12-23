@@ -1,5 +1,5 @@
 # ADR-0014: Email by category starts as a link to a reader's feed-to-email service
-- Status: Accepted
+- Status: Superseded by [ADR-0018](0018-following-is-one-follow-page.md) (where the email links are); the rest stands, restated there
 - Date: 2026-12-14
 - Deciders: Ryan (story W6: "No service first", 2026-12-14); drafted by Claude; accepted by Ryan 2026-12-14
 

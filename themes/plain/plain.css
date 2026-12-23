@@ -1,30 +1,195 @@
-/* The plain theme's own lines, after water.css. Override colours and fonts in custom.css. */
-.site-title { font-size: 1.4rem; font-weight: bold; margin-bottom: 0.25rem; }
-.site-title a { color: inherit; text-decoration: none; }
-.video { position: relative; aspect-ratio: 16 / 9; margin: 1rem 0; }
+/* The plain theme (ADR-0017): cycle-in's own look, with no framework. Light or dark follows the
+   reader's device. To change colours or fonts, set any of these in custom.css:
+   --ground, --panel, --panel-2, --line, --ink, --ink-2, --ink-3, --accent, --cat-1 … --cat-6, --font. */
+:root {
+  color-scheme: light dark;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ground: #14181d;
+  --panel: #1c222a;
+  --panel-2: #232b35;
+  --line: #2b333d;
+  --ink: #e8ebee;
+  --ink-2: #9aa4ae;
+  --ink-3: #87929c;
+  --accent: #1f62b8;
+  --cat-1: #3987e5;
+  --cat-2: #199e70;
+  --cat-3: #9085e9;
+  --cat-4: #c98500;
+  --cat-5: #e66767;
+  --cat-6: #d55181;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --ground: #eef0f2;
+    --panel: #ffffff;
+    --panel-2: #f5f7f9;
+    --line: #dce0e5;
+    --ink: #1b2129;
+    --ink-2: #57616c;
+    --ink-3: #656e79;
+    --cat-1: #2a78d6;
+    --cat-2: #1baf7a;
+    --cat-3: #4a3aa7;
+    --cat-4: #eda100;
+    --cat-5: #e34948;
+    --cat-6: #e87ba4;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.6 var(--font); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; border-radius: 2px; }
+
+/* One column, as wide as reading wants. */
+.site-head, .slot-banner-top, .layout, footer { max-width: 42rem; margin: 0 auto; padding-inline: 1.25rem; }
+.site-head { display: flex; align-items: baseline; gap: 1rem; padding-top: 1.1rem; padding-bottom: 0.25rem; }
+.site-title { margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+.site-title a { color: var(--ink); text-decoration: none; }
+.site-head nav { margin-left: auto; }
+.site-head nav a { color: var(--ink-2); font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+.site-head nav a:hover, .site-head nav a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Type. Links are the ink colour and underlined, as in cycle-in; quiet ones use a faint underline. */
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; margin: 1.5em 0 0.5em; }
+h1 { font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.5rem); margin-top: 0.75rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 1em; }
+a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+.lede { color: var(--ink-2); font-size: 1.1rem; max-width: 34em; }
+.lede a { color: var(--ink-2); }
+.lede a:hover { color: var(--ink); }
+
+/* A category's colour, as a dot before its name. */
+.cat::before {
+  content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em;
+  border-radius: 50%; background: var(--ink-3); vertical-align: 0.05em;
+}
+.cat-1::before { background: var(--cat-1); }
+.cat-2::before { background: var(--cat-2); }
+.cat-3::before { background: var(--cat-3); }
+.cat-4::before { background: var(--cat-4); }
+.cat-5::before { background: var(--cat-5); }
+.cat-6::before { background: var(--cat-6); }
+h1 .cat::before { width: 0.4em; height: 0.4em; vertical-align: 0.15em; margin-right: 0.3em; }
+
+/* Panels: the log, a post, and the Follow page sit on one, like cycle-in's. */
+.log, article.h-entry, .sheet {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+/* The log: months, and each post's day in the margin. */
+.log { padding: 0.25rem 1.25rem 0.5rem; }
+.month h2 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: var(--ink-2); margin: 1rem 0 0.1rem; }
+.posts { list-style: none; margin: 0; padding: 0; }
+.posts > li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0 0.9rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.posts > li:first-child { border-top: 0; }
+.day { font-size: 1.55rem; font-weight: 700; line-height: 1.1; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+.entry { min-width: 0; }
+.entry .p-name { color: var(--ink); font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-decoration: none; }
+.entry .p-name:hover { text-decoration: underline; }
+.entry-meta { margin: 0.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-size: 0.875rem; }
+.entry-meta a, .meta a, .post-tags a, .share a, .more a, footer a { color: var(--ink-2); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.entry-meta a:hover, .meta a:hover, .post-tags a:hover, .share a:hover, .more a:hover, footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.empty { color: var(--ink-2); padding: 1rem 0; margin: 0; }
+
+/* Browse by: categories and tags as chips. */
+.index h2 { font-size: 1rem; color: var(--ink-2); margin: 1.5rem 0 0.6rem; }
+.groups { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.groups li { display: inline-flex; align-items: baseline; gap: 0.45rem; padding: 0.3rem 0.8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.groups a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.groups a:hover { text-decoration: underline; }
+.groups.tags li { background: transparent; }
+.groups.tags a { font-weight: 500; }
+.count { color: var(--ink-2); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* A post. */
+article.h-entry { padding: 1.1rem 1.5rem 1.4rem; }
+.dateline { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+article.h-entry h1 { margin: 0.2rem 0 0.4rem; }
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1rem; color: var(--ink-2); font-size: 0.95rem; margin-bottom: 1.25rem; }
+.meta a[hidden] { display: none; }
+.e-content { font-size: 1.0625rem; line-height: 1.65; }
+.e-content > :last-child { margin-bottom: 0; }
+.post-tags { margin: 1.25rem 0 0; color: var(--ink-2); font-size: 0.9rem; }
+figure { margin: 1.25rem 0; }
+figure img, .e-content img { display: block; max-width: 100%; height: auto; border-radius: 0.5rem; }
+.video { position: relative; aspect-ratio: 16 / 9; margin: 1.25rem 0; border-radius: 0.5rem; overflow: hidden; background: var(--panel-2); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-figure { margin: 1rem 0; }
-figure img { max-width: 100%; height: auto; }
-.posts { list-style: none; padding-left: 0; }
-.posts li { margin-bottom: 0.9rem; }
-.meta, .posts small { color: var(--text-muted); }
-footer p { margin: 0.4rem 0; }
-.layout:has(.slot-sidebar) { display: grid; grid-template-columns: 1fr 14rem; gap: 2rem; }
-@media (max-width: 720px) { .layout:has(.slot-sidebar) { display: block; } }
-/* Links in running text are underlined, so they don't rely on colour alone (axe: link-in-text-block). */
-main a, footer a { text-decoration: underline; text-underline-offset: 0.15em; }
-/* water.css shows <time> as a code chip; dates read better as plain text. */
-time { background: none; color: inherit; padding: 0; font-family: inherit; }
-/* Story W5: sharing. Links inside <details> take the text colour (water.css's grey there is too
-   light for its link blue), and stay underlined. */
-.share { margin-top: 2rem; }
-.share h2 { font-size: 1.1rem; }
-.share-links { list-style: none; padding-left: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
-.share-mastodon { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin: 0.8rem 0; }
+blockquote { margin: 1.25rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--ink-2); }
+ul, ol { padding-left: 1.4rem; }
+code { font: 0.9em ui-monospace, "Cascadia Mono", Menlo, monospace; background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 0.3rem; }
+pre { background: var(--panel-2); padding: 0.85rem 1rem; border-radius: 0.5rem; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
+.more { color: var(--ink-2); margin: 0 0 2rem; }
+
+/* Sharing: one quiet row, the rest under More…. */
+.share { margin: 0 0 0.75rem; color: var(--ink-2); font-size: 0.95rem; }
+.share-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1rem; }
+.share-label { color: var(--ink); font-weight: 600; }
+.share-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.share-copylink, .share-more > summary {
+  font: inherit; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.share-copylink:hover, .share-more > summary:hover { color: var(--ink); text-decoration-color: currentColor; }
+.share-copylink[hidden] { display: none; }
+.share-more > summary { list-style: none; }
+.share-more > summary::-webkit-details-marker { display: none; }
+.share-more[open] { flex-basis: 100%; }
+.share-more-body { margin-top: 0.75rem; padding: 1rem 1.1rem; display: grid; gap: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem; }
+.share-mastodon { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin: 0; }
 .share-mastodon[hidden] { display: none; }
-.share-mastodon label { display: flex; flex-direction: column; }
-.share-mastodon input, .share-mastodon button { margin: 0; }
-.share-error:not(:empty) { flex-basis: 100%; }
-.share-instagram a { color: inherit; }
-.share-instagram textarea { width: 100%; box-sizing: border-box; }
-.share-instagram label { display: block; }
+.share-mastodon label { display: flex; flex-direction: column; gap: 0.25rem; color: var(--ink); }
+.share-error:not(:empty) { flex-basis: 100%; color: var(--ink); font-weight: 600; }
+.share-instagram p { margin: 0 0 0.5rem; }
+.share-instagram label { display: grid; gap: 0.25rem; color: var(--ink); }
+.share-instagram textarea { width: 100%; }
+.share-copy { margin-top: 0.5rem; }
+.share-copy[hidden] { display: none; }
+
+/* Form controls, as in cycle-in. */
+input, textarea, button { font: inherit; color: var(--ink); }
+input[type="text"], textarea { background: var(--panel-2); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.65rem; min-height: 2.5rem; }
+.share-mastodon button, .share-copy { background: var(--panel-2); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.45rem 0.9rem; min-height: 2.5rem; font-weight: 600; cursor: pointer; }
+.share-mastodon button:hover, .share-copy:hover { border-color: var(--ink-3); }
+
+/* Follow. */
+.sheet { padding: 0.25rem 1.5rem 1.25rem; }
+.sheet h2 { font-size: 1.1rem; margin: 1.25rem 0 0.4rem; }
+.sheet section + section { border-top: 1px solid var(--line); margin-top: 1.25rem; }
+.sheet section > :last-child { margin-bottom: 0; }
+a.button { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; padding: 0.6rem 1.1rem; border-radius: 0.5rem; }
+a.button:hover { text-decoration: underline; }
+.feed-url { display: block; padding: 0.55rem 0.75rem; overflow-wrap: anywhere; border: 1px solid var(--line); user-select: all; }
+.follow-cats { list-style: none; margin: 0; padding: 0; }
+.follow-cats li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.55rem 0.5rem; border-top: 1px solid var(--line); border-radius: 0.4rem; scroll-margin-top: 1rem; }
+.follow-cats li:first-child { border-top: 0; }
+.follow-cats li:target { background: var(--panel-2); outline: 2px solid var(--ink-3); }
+.follow-cats .ways { display: flex; gap: 1rem; }
+.follow-cats .ways a { color: var(--ink); }
+
+/* The footer: follow, and the credit. */
+footer { margin-top: 2rem; padding-top: 1rem; padding-bottom: 2.5rem; color: var(--ink-2); font-size: 0.9rem; }
+footer p { margin: 0.3rem 0; }
+
+/* Slots for banners and a sidebar (ADR-0011). */
+.slot-banner-top, .slot-banner-after-post { margin: 1rem auto; }
+.layout:has(.slot-sidebar) { max-width: 60rem; display: grid; grid-template-columns: 1fr 14rem; gap: 2rem; }
+@media (max-width: 720px) { .layout:has(.slot-sidebar) { display: block; } }
+
+@media (max-width: 480px) {
+  .site-head, .slot-banner-top, .layout, footer { padding-inline: 0.9rem; }
+  .log { padding-inline: 1rem; }
+  article.h-entry, .sheet { padding-inline: 1.1rem; }
+  .posts > li { grid-template-columns: 1.9rem 1fr; gap: 0 0.75rem; }
+  .day { font-size: 1.35rem; }
+}

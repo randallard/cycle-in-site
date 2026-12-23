@@ -5,7 +5,7 @@ import type { SiteConfig } from "./config.ts";
 import { DEFAULT_CREDIT_URL } from "./config.ts";
 import { DEFAULT_EMAIL_LINK } from "./email.ts";
 import type { Post } from "./post.ts";
-import { categoryPath, itemPath, postPath, renderSite, tagPath } from "./render.ts";
+import { categoryPath, followPath, itemPath, postPath, renderSite, tagPath } from "./render.ts";
 import { buildModel } from "./site.ts";
 import { esc, slugify } from "./text.ts";
 import type { Frame, Slots } from "./theme.ts";
@@ -150,34 +150,37 @@ describe("renderSite (ADR-0008's properties)", () => {
   });
 });
 
-describe("email by category (story W6, ADR-0014)", () => {
+describe("following: one Follow page (story W6, ADR-0018)", () => {
   const unescape = (s: string): string => s.replaceAll("&amp;", "&");
   const emailHrefs = (html: string): string[] => [...html.matchAll(/<a class="email-link" href="([^"]*)"/g)].map((m) => unescape(m[1] ?? ""));
 
-  it("gives each category page one link that emails exactly that category's feed, and tag pages none", () => {
+  it("gives each category one email link on the Follow page, for exactly its feed, and each category page one link there", () => {
     fc.assert(
       fc.property(arbPosts, (posts) => {
         const model = buildModel(config, paths, posts);
         const files = renderSite(model, THEMES.get("plain")!);
+        const follow = files.get(`${followPath}index.html`) ?? "";
+        const links = emailHrefs(follow).map((h) => new URL(h).searchParams.get("url"));
+        expect(links).toEqual(model.categories.map((g) => `${paths.origin}${categoryPath(g.slug)}feed.xml`));
         for (const g of model.categories) {
-          const links = emailHrefs(files.get(`${categoryPath(g.slug)}index.html`) ?? "");
-          expect(links).toHaveLength(1);
-          const u = new URL(links[0] ?? "");
-          expect(u.searchParams.get("url")).toBe(`${paths.origin}${categoryPath(g.slug)}feed.xml`);
+          const page = files.get(`${categoryPath(g.slug)}index.html`) ?? "";
+          expect(page.split(`href="${paths.base}${followPath}#cat-${g.slug}"`)).toHaveLength(2);
+          expect(follow).toContain(`id="cat-${g.slug}"`);
         }
-        for (const g of model.tags) expect(emailHrefs(files.get(`${tagPath(g.slug)}index.html`) ?? "")).toEqual([]);
+        for (const [path, text] of files) if (path !== `${followPath}index.html`) expect(emailHrefs(text), path).toEqual([]);
       }),
     );
   });
 
-  it("offers the whole site by email in the footer, and no email link anywhere when it's off", () => {
+  it("offers the whole site by email on the Follow page, and no email link anywhere when it's off", () => {
     fc.assert(
       fc.property(arbPosts, fc.boolean(), (posts, on) => {
         const files = renderSite(buildModel({ ...config, emailLink: on ? DEFAULT_EMAIL_LINK : null }, paths, posts), THEMES.get("plain")!);
         const whole = `https://feedrabbit.com/subscriptions/new?url=${encodeURIComponent(`${paths.origin}feed.xml`)}`;
+        expect(unescape(files.get(`${followPath}index.html`) ?? "").includes(`href="${whole}"`)).toBe(on);
         for (const [path, text] of files) {
           if (!path.endsWith(".html")) continue;
-          expect(unescape(text).includes(`href="${whole}">by email</a>`), path).toBe(on);
+          expect(text, path).toContain(`href="${paths.base}${followPath}"`);
           if (!on) expect(text, path).not.toContain("feedrabbit");
         }
       }),
@@ -191,6 +194,7 @@ describe("every theme places every slot (ADR-0011)", () => {
     lang: "en",
     title: "t",
     siteTitle: "s",
+    atHome: false,
     description: "d",
     home: "/",
     canonical: "https://example.com/",

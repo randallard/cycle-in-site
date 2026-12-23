@@ -1,15 +1,12 @@
-// The default theme (ADR-0011): water.css, a classless stylesheet, kept in node_modules and copied
-// into the site at build time (never loaded from a CDN), plus a few lines of our own.
+// The default theme (ADR-0011): cycle-in's own look in one stylesheet of ours, with no framework
+// (ADR-0017). Light and dark follow the reader's device.
 import type { Frame, Slots, Theme } from "../../src/core/theme.ts";
 
 const slot = (cls: string, html: string, tag = "div"): string => (html === "" ? "" : `<${tag} class="${cls}">${html}</${tag}>`);
 
 export const plain: Theme = {
   name: "plain",
-  stylesheets: [
-    { from: "node_modules/water.css/out/water.min.css", as: "water.min.css" },
-    { from: "themes/plain/plain.css", as: "plain.css" },
-  ],
+  stylesheets: [{ from: "themes/plain/plain.css", as: "plain.css" }],
   page(f: Frame, main: string, s: Slots): string {
     return `<!doctype html>
 <html lang="${f.lang}">
@@ -24,9 +21,8 @@ ${f.stylesheets.map((h) => `<link rel="stylesheet" href="${h}">`).join("\n")}
 ${f.scripts.map((h) => `<script type="module" src="${h}"></script>`).join("\n")}
 </head>
 <body>
-<header>
-<p class="site-title"><a href="${f.home}">${f.siteTitle}</a></p>
-<nav aria-label="Site">${f.nav.join(" · ")}</nav>
+<header class="site-head">
+${f.atHome ? "" : `<p class="site-title"><a href="${f.home}">${f.siteTitle}</a></p>\n`}<nav aria-label="Site">${f.nav.join(" ")}</nav>
 </header>
 ${slot("slot-banner-top", s.bannerTop)}
 <div class="layout">
