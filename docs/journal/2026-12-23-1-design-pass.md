@@ -61,3 +61,10 @@ ADR-0013 and ADR-0014 are now *Superseded by* 0019 and 0018.
 
 **Next:** merge the PR, then the release (v1.2.0, moving `v1`) as its own step, as in the W19
 journal. Starter sites take the new look at their next build after that.
+
+**Later the same day:**
+- Merged as #19.
+- The action's site check still listed `theme/water.min.css`. It isn't a required check, so #19
+  merged with it red. #20 fixed the list, checking `follow/index.html` in its place, and merged green.
+- Tagged `v1.2.0` with its release, and `v1` moved to it (`93b6329`).
+- The starter's site rebuilt and deployed on it. It now serves `theme/plain.css` and the Follow page.
