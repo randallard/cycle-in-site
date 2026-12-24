@@ -89,4 +89,4 @@ and [`reviews/`](reviews/README.md) for stance reviews._
 - 2026-12-13: Pages on; the site is live ([journal](journal/2026-12-13-5-pages-on.md)).
 - 2026-12-14: W5, share links on every post; ADR-0013 (the site's one script) ([journal](journal/2026-12-14-1-w5-share-links.md)).
 - 2026-12-14: W6's first step, email by category as a link to a feed-to-email service; ADR-0014 ([journal](journal/2026-12-14-2-w6-email-by-category-as-a-link.md)).
-- 2026-12-23: design pass: cycle-in's look without water.css, posts as a dated log, one Follow page, one share row; ADRs 0017–0019 accepted ([journal](journal/2026-12-23-1-design-pass.md)).
+- 2026-12-23: design pass: cycle-in's look without water.css, posts as a dated log, one Follow page, one share row; ADRs 0017–0019 accepted. Merged (#19, with #20 fixing the site check), **released as `v1.2.0`** with `v1` moved; the starter's site rebuilt on it ([journal](journal/2026-12-23-1-design-pass.md)).
