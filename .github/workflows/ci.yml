@@ -161,7 +161,7 @@ jobs:
       - name: the site, its theme and its script are there
         run: |
           set -euo pipefail
-          for f in index.html theme/water.min.css theme/plain.css theme/share.js; do
+          for f in index.html follow/index.html theme/plain.css theme/share.js; do
             test -s ".site-check/_site/$f" || { echo "missing: $f"; exit 1; }
           done
 
