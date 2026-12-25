@@ -6,3 +6,6 @@ https://rk-cycle-in.github.io/cycle-in/about.html. A site's own `credit_url` sti
 still removes the line.
 
 **Passed by Ryan** the same day. **Next:** a release: `v1.2.1`, with `v1` moved to it. Sites get it at their next build.
+
+**Later the same day:** merged as #22, tagged `v1.2.1` with its release, and `v1` moved to it (`2211f15`). The starter's
+site was rebuilt by hand, and its credit opens the about page.
