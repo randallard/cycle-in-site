@@ -35,8 +35,8 @@ export const titleFromRepo = (name: string): string => name.replace(/[-_.]+/g, "
 
 const given = (v: string | undefined): string | undefined => (v === undefined || v.trim() === "" ? undefined : v.trim());
 
-// Until story W9's splash page exists, the credit points at cycle-in's repo.
-export const DEFAULT_CREDIT_URL = "https://github.com/rk-cycle-in/cycle-in";
+// Story W9: the page that says what cycle-in is.
+export const DEFAULT_CREDIT_URL = "https://rk-cycle-in.github.io/cycle-in/about.html";
 
 const KNOWN = new Set(["title", "author", "description", "lang", "url", "base", "theme", "credit", "credit_url", "email_link"]);
 

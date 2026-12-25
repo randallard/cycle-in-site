@@ -1,8 +1,10 @@
 # Progress & Status
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-25_
 
 ## Status / next
+
+**2026-12-25: "Made with cycle-in" opens cycle-in's new about page** ([journal](journal/2026-12-25-1-the-credit-opens-the-about-page.md)), on `w9-credit-link`, passed by Ryan. **Next:** once merged, release it as `v1.2.1` with `v1` moved, and sites get it at their next build.
 
 **2026-12-20: W16, sites get this repo's fixes by themselves** ([ADR-0015](adr/0015-a-site-builds-with-this-repos-action-at-a-major-tag.md), Accepted; [journal](journal/2026-12-20-2-w16-shared-builder.md)). This repo becomes the builder, an action sites use at `@v1`, and moves to `rk-cycle-in`, with a small starter template for new sites. **Moved** to `rk-cycle-in` the same day. **`action.yml` merged** (#14, [journal](journal/2026-12-20-3-w16-the-action.md)); **`v1` released and protected**, and **the starter** is live at `rk-cycle-in/cycle-in-site-starter` ([journal](journal/2026-12-20-4-w16-v1-and-the-starter.md)). cycle-in's O11 points at the starter (cycle-in #150), and **Ryan's site moved over** and builds on `@v1` ([journal](journal/2026-12-20-5-w16-ryans-site-moved.md)). **Next, when wanted:** a guide for anyone else's older site.
 - **W19, a post's own author** (2026-12-20, [ADR-0016](adr/0016-post-format-2-adds-the-posts-own-author.md), [journal](journal/2026-12-20-6-w19-post-author.md)): `format: 2` adds an optional `author`, shown in the byline and feed entries. Merged (#17) and **released as `v1.1.0`**, with `v1` moved to it; the starter's site rebuilt on it. cycle-in writes the author from its #153.
